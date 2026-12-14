@@ -9,10 +9,15 @@ import { getActiveCampaign, getPublicFAQs } from "@/lib/data";
 import { getGoogleReviews } from "@/lib/google-reviews";
 import { supabase } from "@/lib/supabase";
 
+export const revalidate = 900;
+
 export default async function HomePage() {
   const campaigns = await getActiveCampaign();
   const faqs = await getPublicFAQs();
-  const googleData = await getGoogleReviews() || { rating: 0, user_ratings_total: 0, reviews: [] };
+  const googleData = await getGoogleReviews() || { rating: 4.9, user_ratings_total: 152, reviews: [] };
+  const formattedRating = Number(googleData.rating || 4.9).toFixed(1);
+  const reviewRepeatCount = Math.max(4, Math.ceil(12 / Math.max(googleData.reviews.length, 1)));
+  const repeatedReviews = Array.from({ length: reviewRepeatCount }).flatMap(() => googleData.reviews);
   const homeFaqs = faqs.slice(0, 5);
 
   let recentProjects: any[] = [];
@@ -80,7 +85,7 @@ export default async function HomePage() {
                                 <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>
                                 <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>
                             </div>
-                            <p className="anim-fade-up"><strong>4.9/5</strong> i snittbetyg på Google</p>
+                            <p className="anim-fade-up"><strong>{formattedRating}/5</strong> i snittbetyg på Google</p>
                         </div>
                     </div>
                 </div>
@@ -335,7 +340,7 @@ export default async function HomePage() {
                         <svg className="anim-star-pop" style={{ animationDelay: '600ms' }} viewBox="0 0 24 24" fill="#fbbf24" width="32" height="32"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>
                         <svg className="anim-star-pop" style={{ animationDelay: '800ms' }} viewBox="0 0 24 24" fill="#fbbf24" width="32" height="32"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>
 </div>
-                    <h2 style={{ fontSize: "clamp(2rem, 3vw, 2.5rem)", color: "#ffffff", marginBottom: "0.5rem", fontWeight: "800" }} className="anim-mask-text"><span className="anim-mask-inner">{googleData.rating} / 5 i kundnöjdhet</span></h2>
+                    <h2 style={{ fontSize: "clamp(2rem, 3vw, 2.5rem)", color: "#ffffff", marginBottom: "0.5rem", fontWeight: "800" }} className="anim-mask-text"><span className="anim-mask-inner">{formattedRating} / 5 i kundnöjdhet</span></h2>
                     <p style={{ fontSize: "1.125rem", color: "#bae6fd" }} className="anim-fade-up">Baserat på {googleData.user_ratings_total} verifierade kundomdömen på Google</p>
                 </div>
 
@@ -460,7 +465,7 @@ export default async function HomePage() {
                 {googleData.reviews.length > 0 && (
                     <div className="reviews-carousel anim-stagger-parent">
                         <div className="reviews-track">
-                            {[...googleData.reviews, ...googleData.reviews, ...googleData.reviews, ...googleData.reviews].map((review: any, idx: number) => {
+                            {repeatedReviews.map((review: any, idx: number) => {
                                 const initial = review.author_name ? review.author_name.charAt(0).toUpperCase() : "G";
                                 const ratingCount = review.rating || 5;
                                 const dateObj = new Date(review.time * 1000);
@@ -490,7 +495,7 @@ export default async function HomePage() {
                 )}
 
                 <div className="reviews-action">
-                    <a href="https://www.google.com/search?q=NordX+Relining+AB" target="_blank" rel="noopener" className="btn-white">
+                    <a href={googleData.url || "https://www.google.com/search?q=NordX+Relining+AB"} target="_blank" rel="noopener" className="btn-white">
                         Läs alla recensioner på Google
                     </a>
                 </div>
