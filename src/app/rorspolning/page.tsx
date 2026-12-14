@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import FrontendLayout from "@/components/FrontendLayout";
+import ServicePageClientLogic from "@/components/public/ServicePageClientLogic";
+import StamspolningPipeCanvas from "@/components/public/StamspolningPipeCanvas";
 import PricePlanCard, { FALLBACK_PRIVATE_PLANS } from "@/components/public/PricePlanCard";
 import QuickLeadForm from "@/components/public/QuickLeadForm";
 import FAQAccordionClient from "@/components/public/FAQAccordionClient";
@@ -119,280 +121,141 @@ export default async function RorspolningPage() {
 
   return (
     <FrontendLayout>
-      <style dangerouslySetInnerHTML={{ __html: `
-        #main-header .nav-links a {
-          color: #111111 !important;
-        }
-        #main-header .nav-links a:hover {
-          color: #0284c7 !important;
-        }
-        #main-header #logo-img {
-          filter: none !important;
-        }
-        #main-header .menu-toggle span {
-          background-color: #111111 !important;
-        }
+      <style
+        dangerouslySetInnerHTML={{
+          __html: `
+            #main-header .nav-links a {
+              color: #111111 !important;
+            }
+            #main-header .nav-links a:hover {
+              color: var(--primary-color) !important;
+            }
+            #main-header #logo-img {
+              filter: none !important;
+              content: url('/logo.png') !important;
+            }
+            #main-header .menu-toggle span {
+              background-color: #111111 !important;
+            }
 
-        .rs-hero {
-          background: #faf8f5;
-          padding: 130px 0 72px;
-        }
-        .rs-container {
-          max-width: min(1280px, 92vw);
-          margin: 0 auto;
-        }
-        .rs-hero-grid {
-          display: grid;
-          grid-template-columns: 1.15fr 0.85fr;
-          gap: 3rem;
-          align-items: center;
-        }
-        .rs-badge {
-          display: inline-flex;
-          align-items: center;
-          gap: 8px;
-          background: #e0f2fe;
-          color: #0369a1;
-          font-weight: 700;
-          font-size: 0.85rem;
-          padding: 6px 14px;
-          border-radius: 999px;
-          margin-bottom: 1.1rem;
-        }
-        .rs-h1 {
-          font-size: clamp(2rem, 4.2vw, 3.2rem);
-          font-weight: 800;
-          color: #0f172a;
-          line-height: 1.12;
-          letter-spacing: -0.02em;
-          margin: 0 0 1.1rem 0;
-          text-transform: none !important;
-        }
-        .rs-sub {
-          font-size: clamp(1.05rem, 2vw, 1.2rem);
-          color: #334155;
-          line-height: 1.6;
-          margin: 0 0 1.75rem 0;
-          max-width: 620px;
-        }
-        .rs-cta-row {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 0.9rem;
-          margin-bottom: 1.75rem;
-        }
-        .rs-btn-primary {
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          gap: 10px;
-          background: #0284c7;
-          color: #ffffff !important;
-          font-weight: 700;
-          font-size: 1.08rem;
-          padding: 16px 26px;
-          border-radius: 10px;
-          text-decoration: none !important;
-          box-shadow: 0 8px 20px rgba(2, 132, 199, 0.28);
-          transition: background-color 0.2s ease, transform 0.15s ease;
-        }
-        .rs-btn-primary:hover {
-          background: #0369a1;
-          transform: translateY(-2px);
-        }
-        .rs-btn-secondary {
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          background: #ffffff;
-          color: #0f172a !important;
-          border: 2px solid #cbd5e1;
-          font-weight: 700;
-          font-size: 1.05rem;
-          padding: 14px 24px;
-          border-radius: 10px;
-          text-decoration: none !important;
-          transition: border-color 0.2s ease, background-color 0.2s ease;
-        }
-        .rs-btn-secondary:hover {
-          border-color: #0284c7;
-          background: #f8fafc;
-        }
-        .rs-trust-row {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 0.65rem 1.25rem;
-          padding-top: 1rem;
-          border-top: 1px solid #e2e8f0;
-          font-size: 0.94rem;
-          font-weight: 600;
-          color: #1e293b;
-        }
-        .rs-trust-item {
-          display: inline-flex;
-          align-items: center;
-          gap: 6px;
-        }
-        .rs-trust-star {
-          color: #f59e0b;
-          font-size: 1.05rem;
-        }
-        .rs-trust-check {
-          color: #0284c7;
-          font-weight: 800;
-        }
-        .rs-hero-image-wrap {
-          position: relative;
-          border-radius: 24px;
-          overflow: hidden;
-          box-shadow: 0 20px 45px rgba(15, 23, 42, 0.1);
-          aspect-ratio: 4 / 3;
-          background: #e2e8f0;
-        }
+            .service-hero-grid {
+              display: grid;
+              grid-template-columns: 1.22fr 0.78fr;
+              gap: 3rem;
+              align-items: center;
+            }
+            .service-hero-card {
+              background: #ffffff;
+              border-radius: 32px;
+              padding: 3.5rem 2.5rem;
+              box-shadow: 0 20px 40px rgba(0, 0, 0, 0.03);
+              z-index: 2;
+              position: relative;
+              min-width: 0;
+            }
+            .service-cta-row {
+              display: flex;
+              flex-wrap: wrap;
+              gap: 0.9rem;
+              margin-bottom: 1.75rem;
+            }
+            .service-btn-primary {
+              display: inline-flex;
+              align-items: center;
+              justify-content: center;
+              gap: 0.55rem;
+              border-radius: 8px;
+              padding: 1rem 1.75rem;
+              background: #0284c7;
+              color: #ffffff !important;
+              font-weight: 700;
+              font-size: 1.05rem;
+              text-decoration: none !important;
+              border: none;
+              box-shadow: 0 8px 20px rgba(2, 132, 199, 0.25);
+              transition: background-color 0.2s ease, transform 0.15s ease;
+            }
+            .service-btn-primary:hover {
+              background: #0369a1;
+              transform: translateY(-2px);
+            }
+            .service-btn-secondary {
+              display: inline-flex;
+              align-items: center;
+              justify-content: center;
+              border-radius: 8px;
+              padding: 1rem 1.5rem;
+              background: #ffffff;
+              color: #0f172a !important;
+              border: 1.5px solid #cbd5e1;
+              font-weight: 700;
+              font-size: 1.02rem;
+              text-decoration: none !important;
+              transition: border-color 0.2s ease, background-color 0.2s ease;
+            }
+            .service-btn-secondary:hover {
+              border-color: #0284c7;
+              background: #f8fafc;
+            }
+            .service-trust-row {
+              display: flex;
+              align-items: center;
+              flex-wrap: nowrap !important;
+              gap: clamp(0.45rem, 0.78vw, 0.9rem);
+              padding-top: 1.25rem;
+              border-top: 1px solid #e2e8f0;
+              font-size: clamp(0.68rem, 0.76vw, 0.84rem);
+              font-weight: 600;
+              color: #1e293b;
+              white-space: nowrap !important;
+              overflow-x: auto;
+              scrollbar-width: none;
+              -ms-overflow-style: none;
+            }
+            .service-trust-row::-webkit-scrollbar {
+              display: none;
+            }
+            .service-trust-item {
+              display: inline-flex;
+              align-items: center;
+              gap: 4px;
+              flex-shrink: 0;
+              white-space: nowrap !important;
+            }
+            .service-trust-star {
+              color: #f59e0b;
+              font-size: 0.95em;
+            }
+            .service-trust-check {
+              color: #0284c7;
+              font-weight: 800;
+            }
 
-        .rs-section {
-          padding: 72px 0;
-        }
-        .rs-section-header {
-          text-align: center;
-          max-width: 720px;
-          margin: 0 auto 3rem;
-        }
-        .rs-section-header h2 {
-          font-size: clamp(1.75rem, 3.2vw, 2.4rem);
-          font-weight: 800;
-          color: #0f172a;
-          margin: 0 0 0.75rem 0;
-          line-height: 1.2;
-          text-transform: none !important;
-        }
-        .rs-section-header p {
-          font-size: 1.08rem;
-          color: #475569;
-          line-height: 1.6;
-          margin: 0;
-        }
-
-        .rs-two-col {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 2.5rem;
-          align-items: start;
-        }
-        .rs-content-box {
-          background: #ffffff;
-          border: 1px solid #e2e8f0;
-          border-radius: 22px;
-          padding: 2.25rem 2rem;
-          box-shadow: 0 10px 28px rgba(15, 23, 42, 0.04);
-        }
-        .rs-content-box h2 {
-          font-size: clamp(1.55rem, 2.8vw, 2.1rem);
-          font-weight: 800;
-          color: #0f172a;
-          margin: 0 0 1rem 0;
-          line-height: 1.2;
-          text-transform: none !important;
-        }
-        .rs-content-box p {
-          color: #334155;
-          font-size: 1.03rem;
-          line-height: 1.7;
-          margin: 0 0 1rem 0;
-        }
-        .rs-content-box p:last-child {
-          margin-bottom: 0;
-        }
-
-        .rs-signs-grid {
-          display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-          gap: 1.25rem;
-        }
-        .rs-sign-card {
-          background: #ffffff;
-          border: 1px solid #e2e8f0;
-          border-radius: 18px;
-          padding: 1.75rem 1.5rem;
-          box-shadow: 0 8px 20px rgba(15, 23, 42, 0.03);
-        }
-        .rs-sign-card h3 {
-          font-size: 1.18rem;
-          font-weight: 700;
-          color: #0f172a;
-          margin: 0 0 0.55rem 0;
-          display: flex;
-          align-items: center;
-          gap: 8px;
-          text-transform: none !important;
-        }
-        .rs-sign-card p {
-          color: #475569;
-          font-size: 0.98rem;
-          line-height: 1.6;
-          margin: 0;
-        }
-
-        .rs-areas-box {
-          background: #0284c7;
-          color: #ffffff;
-          border-radius: 24px;
-          padding: 3rem 2rem;
-          text-align: center;
-        }
-        .rs-areas-box h2 {
-          font-size: clamp(1.65rem, 3vw, 2.25rem);
-          font-weight: 800;
-          color: #ffffff;
-          margin: 0 0 0.75rem 0;
-          text-transform: none !important;
-        }
-        .rs-areas-box p {
-          color: rgba(255, 255, 255, 0.92);
-          font-size: 1.05rem;
-          max-width: 640px;
-          margin: 0 auto 1.75rem;
-          line-height: 1.6;
-        }
-        .rs-area-pills {
-          display: flex;
-          flex-wrap: wrap;
-          justify-content: center;
-          gap: 0.65rem;
-        }
-        .rs-area-pill {
-          background: rgba(255, 255, 255, 0.16);
-          border: 1px solid rgba(255, 255, 255, 0.3);
-          color: #ffffff;
-          font-weight: 600;
-          font-size: 0.95rem;
-          padding: 8px 18px;
-          border-radius: 999px;
-        }
-
-        @media (max-width: 900px) {
-          .rs-hero {
-            margin-top: -85px;
-            padding: 102px 0 44px;
-          }
-          .rs-hero-grid,
-          .rs-two-col {
-            grid-template-columns: 1fr;
-            gap: 1.75rem;
-          }
-          .rs-cta-row {
-            flex-direction: column;
-          }
-          .rs-btn-primary,
-          .rs-btn-secondary {
-            width: 100%;
-            box-sizing: border-box;
-          }
-          .rs-section {
-            padding: 52px 0;
-          }
-        }
-      ` }} />
+            @media (max-width: 900px) {
+              .service-hero-grid {
+                grid-template-columns: 1fr !important;
+                gap: 3.5rem !important;
+              }
+              .swoosh-hero {
+                margin-top: -85px !important;
+                padding: 115px 0 60px 0 !important;
+              }
+              .service-hero-card {
+                padding: 2.25rem 1.5rem;
+                border-radius: 24px;
+              }
+              .service-cta-row {
+                flex-direction: column;
+              }
+              .service-btn-primary,
+              .service-btn-secondary {
+                width: 100%;
+                box-sizing: border-box;
+              }
+            }
+          `,
+        }}
+      />
 
       <script
         type="application/ld+json"
@@ -403,26 +266,57 @@ export default async function RorspolningPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
       />
 
-      <main id="main-content">
-        {/* HERO ABOVE THE FOLD */}
-        <section className="rs-hero" aria-labelledby="rorspolning-hero-heading">
-          <div className="rs-container">
-            <div className="rs-hero-grid">
-              <div>
-                <div className="rs-badge">
-                  <span>Högtrycksspolning med hetvatten</span>
-                </div>
+      <ServicePageClientLogic />
 
-                <h1 id="rorspolning-hero-heading" className="rs-h1">
+      <main id="main-content">
+        {/* HERO MED VIT KORTVÄNSTER & RÖRRAM HÖGER */}
+        <section
+          className="swoosh-hero"
+          style={{
+            backgroundColor: "#faf8f5",
+            padding: "160px 0 100px 0",
+            overflow: "hidden",
+          }}
+        >
+          <div
+            className="container"
+            style={{
+              maxWidth: "1400px",
+              width: "95%",
+              margin: "0 auto",
+              padding: "0",
+            }}
+          >
+            <div className="service-hero-grid">
+              {/* Vänster: Vitt kort */}
+              <div className="service-hero-card">
+                <h1
+                  style={{
+                    fontSize: "clamp(2rem, 3.3vw, 2.9rem)",
+                    fontWeight: 800,
+                    color: "#0f172a",
+                    lineHeight: 1.12,
+                    marginBottom: "1.35rem",
+                    letterSpacing: "-0.02em",
+                    textTransform: "none",
+                  }}
+                >
                   Rörspolning med spolbil, vi löser stopp och rörproblem
                 </h1>
 
-                <p className="rs-sub">
+                <p
+                  style={{
+                    fontSize: "1.18rem",
+                    color: "#475569",
+                    lineHeight: 1.6,
+                    marginBottom: "2rem",
+                  }}
+                >
                   Effektiv avloppsspolning för villa, radhus, BRF och företag. Vi spolar rören rena på djupet med hetvatten, tar bort stopp och förebygger kostsamma vattenskador.
                 </p>
 
-                <div className="rs-cta-row">
-                  <a href="tel:+46727222232" className="rs-btn-primary">
+                <div className="service-cta-row">
+                  <a href="tel:+46727222232" className="service-btn-primary">
                     <svg
                       width="20"
                       height="20"
@@ -438,144 +332,323 @@ export default async function RorspolningPage() {
                     </svg>
                     <span>Ring oss: 072-722 22 32</span>
                   </a>
-                  <a href="#offert-form" className="rs-btn-secondary">
+                  <a href="#offert-form" className="service-btn-secondary">
                     Få offert
                   </a>
                 </div>
 
-                <div className="rs-trust-row" aria-label="Trygghetsgarantier">
-                  <span className="rs-trust-item">
-                    <span className="rs-trust-star" aria-hidden="true">★</span>
+                <div className="service-trust-row" aria-label="Trygghetsgarantier">
+                  <span className="service-trust-item">
+                    <span className="service-trust-star" aria-hidden="true">★</span>
                     <span>{ratingFormatted}/5 på Google</span>
                   </span>
-                  <span className="rs-trust-item">
-                    <span className="rs-trust-check" aria-hidden="true">✓</span>
+                  <span className="service-trust-item">
+                    <span className="service-trust-check" aria-hidden="true">✓</span>
                     <span>Fasta priser efter ROT</span>
                   </span>
-                  <span className="rs-trust-item">
-                    <span className="rs-trust-check" aria-hidden="true">✓</span>
+                  <span className="service-trust-item">
+                    <span className="service-trust-check" aria-hidden="true">✓</span>
                     <span>Jour dygnet runt</span>
                   </span>
-                  <span className="rs-trust-item">
-                    <span className="rs-trust-check" aria-hidden="true">✓</span>
-                    <span>Kamerainspektion vid behov</span>
+                  <span className="service-trust-item">
+                    <span className="service-trust-check" aria-hidden="true">✓</span>
+                    <span>20 års materialgaranti på relining</span>
                   </span>
                 </div>
               </div>
 
-              <div className="rs-hero-image-wrap">
+              {/* Höger: Rund bild med fotorealistisk rörram */}
+              <div
+                style={{
+                  position: "relative",
+                  width: "100%",
+                  maxWidth: "560px",
+                  aspectRatio: "1/1",
+                  margin: "0 auto",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  overflow: "hidden",
+                  borderRadius: "50%",
+                }}
+                className="anim-fade-right"
+                data-anim-delay="200"
+              >
                 <Image
                   src="/rorspolning-opt.jpeg"
-                  alt="Rörspolning och högtrycksspolning av avlopp hos NordX Relining"
+                  alt="Professionell rörspolning med spolbil av NordX Relining"
                   fill
-                  sizes="(max-width: 900px) 92vw, 520px"
-                  style={{ objectFit: "cover" }}
+                  sizes="(max-width: 900px) 90vw, 560px"
+                  style={{ objectFit: "cover", zIndex: 1 }}
                   priority
+                />
+                <img
+                  src="/pipe_frame.png"
+                  alt="Rörram"
+                  style={{
+                    position: "absolute",
+                    width: "100%",
+                    height: "100%",
+                    objectFit: "cover",
+                    zIndex: 2,
+                    mixBlendMode: "multiply",
+                    pointerEvents: "none",
+                    transform: "scale(1.25)",
+                  }}
                 />
               </div>
             </div>
           </div>
         </section>
 
-        {/* VAD ÄR RÖRSPOLNING + SPOLBIL HÖGTRYCKSSPOLNING */}
-        <section className="rs-section" style={{ background: "#ffffff" }} aria-labelledby="vad-ar-rorspolning-heading">
-          <div className="rs-container">
-            <div className="rs-two-col">
-              <div className="rs-content-box">
-                <h2 id="vad-ar-rorspolning-heading">Vad är rörspolning?</h2>
-                <p>
-                  Rörspolning, även kallat avloppsspolning, innebär att avloppsledningarna rengörs invändigt från fett, tvålrester, hår, kalk och slam som byggs upp längs rörväggarna över tid. När beläggningarna tjocknar krymper rörets fria diameter, vilket till slut leder till dålig avrinning eller akuta stopp.
-                </p>
-                <p>
-                  Till skillnad från propplösare eller enkla rensband som bara gör ett litet hål rakt igenom proppen, återställer en professionell rörspolning full kapacitet i hela ledningen. För flerbostadshus och bostadsrättsföreningar som vill spola fastighetens samtliga stammar enligt underhållsplan kan du även läsa mer om vår{" "}
-                  <Link href="/stamspolning" style={{ color: "#0284c7", fontWeight: 700, textDecoration: "none" }}>
-                    planerade stamspolning
-                  </Link>
-                  .
-                </p>
-              </div>
+        {/* TJÄNSTESEKTIONS-LAYOUT MED DYNAMISK RÖR- OCH SPOLANIMATION */}
+        <section
+          className="service-page-content"
+          id="stamspolning-content"
+          style={{
+            padding: "100px 0",
+            background: "#ffffff",
+            position: "relative",
+            overflow: "hidden",
+          }}
+        >
+          <StamspolningPipeCanvas />
 
-              <div className="rs-content-box">
-                <h2>Spolbil och högtrycksspolning av avlopp</h2>
-                <p>
-                  Våra spolbilar är utrustade med högtryckspumpar, hetvattenaggregat och roterande specialmunstycken för olika rördimensioner. Hetvattnet smälter effektivt bort hårdnade fettavlagringar samtidigt som det bakåtriktade vattentrycket driver slangen framåt och transporterar ut smutsen ur systemet.
-                </p>
-                <p>
-                  Metoden är helt kemikaliefri och skonsam för rören. Våra tekniker har dessutom inspektionskamera i bilen, så att vi direkt kan{" "}
-                  <Link href="/rorinspektion" style={{ color: "#0284c7", fontWeight: 700, textDecoration: "none" }}>
-                    filma rören
-                  </Link>{" "}
-                  om vi misstänker sprickor, rötter eller förskjutna skarvar. Har du redan fått ett totalstopp hittar du vår dygnet runt-öppna jour under{" "}
-                  <Link href="/akut-stopp-i-avlopp" style={{ color: "#0284c7", fontWeight: 700, textDecoration: "none" }}>
-                    akut stopp i avlopp
-                  </Link>
-                  .
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
+          <div
+            className="container layout-wrapper"
+            style={{
+              maxWidth: "1400px",
+              width: "95%",
+              margin: "0 auto",
+              position: "relative",
+              zIndex: 2,
+            }}
+          >
+            {/* Övre textblock */}
+            <div
+              className="intro-text-block"
+              id="intro-text"
+              style={{
+                maxWidth: "650px",
+                marginRight: "auto",
+                marginLeft: "0",
+                marginBottom: "6rem",
+              }}
+            >
+              <h2
+                style={{
+                  fontSize: "2.5rem",
+                  marginBottom: "1.5rem",
+                  color: "#0f172a",
+                  textTransform: "none",
+                }}
+                className="anim-fade-left"
+              >
+                Vad är rörspolning och avloppsspolning?
+              </h2>
+              <p
+                style={{
+                  fontSize: "1.125rem",
+                  lineHeight: 1.8,
+                  marginBottom: "1.5rem",
+                }}
+                className="anim-fade-right"
+              >
+                Rörspolning innebär att avloppsledningarna rengörs invändigt från fett, tvålrester, hår, kalk och slam som byggs upp längs rörväggarna över tid. När beläggningarna tjocknar krymper rörets fria diameter, vilket leder till dålig avrinning, lukt och till slut akuta stopp. Till skillnad från propplösare eller enkla rensband som bara gör ett tillfälligt hål i proppen, återställer en professionell rörspolning full kapacitet i hela ledningen.
+              </p>
 
-        {/* NÄR BEHÖVS RÖRSPOLNING */}
-        <section className="rs-section" style={{ background: "#faf8f5" }} aria-labelledby="nar-behovs-heading">
-          <div className="rs-container">
-            <div className="rs-section-header">
-              <h2 id="nar-behovs-heading">När behövs rörspolning?</h2>
-              <p>
-                Rörsystemet ger ofta tydliga varningssignaler innan ett fullständigt stopp eller en vattenskada inträffar.
+              <h3
+                style={{
+                  fontSize: "1.75rem",
+                  marginBottom: "1rem",
+                  color: "#0f172a",
+                  marginTop: "2.5rem",
+                  textTransform: "none",
+                }}
+                className="anim-fade-up"
+              >
+                När behövs rörspolning?
+              </h3>
+              <p
+                style={{
+                  fontSize: "1.125rem",
+                  lineHeight: 1.8,
+                  marginBottom: "1.5rem",
+                }}
+                className="anim-fade-right"
+              >
+                Rörsystemet ger ofta tydliga varningssignaler i god tid. Vanliga tecken på att det är dags att spola rören är stopp i diskho, toalett eller golvbrunn, långsam avrinning i dusch och handfat, kluckande ljud i ledningarna samt dålig lukt från avloppen. Även återkommande rörproblem som kommer tillbaka trots att du rensat vattenlåset beror nästan alltid på beläggningar längre in i rören.
+              </p>
+
+              <h3
+                style={{
+                  fontSize: "1.75rem",
+                  marginBottom: "1rem",
+                  color: "#0f172a",
+                  marginTop: "2.5rem",
+                  textTransform: "none",
+                }}
+                className="anim-fade-up"
+              >
+                Spolbil och högtrycksspolning av avlopp
+              </h3>
+              <p
+                style={{
+                  fontSize: "1.125rem",
+                  lineHeight: "1.8",
+                  marginBottom: "2rem",
+                }}
+                className="anim-fade-right"
+              >
+                Våra spolbilar i Stockholm och Södertälje är utrustade med högtryckspumpar, hetvattenaggregat och roterande specialmunstycken anpassade efter rörens dimension. Hetvattnet smälter effektivt bort hårdnade fettavlagringar helt utan kemikalier. Våra tekniker har dessutom kamerautrustning i bilen så att vi direkt kan{" "}
+                <Link href="/rorinspektion" style={{ color: "#0284c7", fontWeight: 700, textDecoration: "underline" }}>
+                  filma rören
+                </Link>{" "}
+                vid misstanke om skador. För bostadsrättsföreningar som planerar underhåll av hela fastigheten kan ni även läsa mer om vår{" "}
+                <Link href="/stamspolning" style={{ color: "#0284c7", fontWeight: 700, textDecoration: "underline" }}>
+                  planerade stamspolning
+                </Link>
+                .
               </p>
             </div>
 
-            <div className="rs-signs-grid">
-              <div className="rs-sign-card">
-                <h3>
-                  <span className="rs-trust-check" aria-hidden="true">✓</span>
-                  <span>Stopp i avloppet</span>
-                </h3>
-                <p>
-                  Vattnet står helt stilla i diskhon, toaletten eller golvbrunnen och rinner inte undan. Med spolbil löser vi stoppet direkt vid källan.
-                </p>
-              </div>
+            {/* Nedre stegblock */}
+            <div
+              className="steps-text-block"
+              id="steg-for-steg-heading"
+              style={{
+                maxWidth: "650px",
+                marginRight: "auto",
+                marginLeft: "0",
+                marginBottom: "2rem",
+              }}
+            >
+              <h3
+                style={{
+                  fontSize: "2rem",
+                  marginBottom: "1.5rem",
+                  color: "#0f172a",
+                  paddingTop: "2rem",
+                  borderTop: "1px solid #e2e8f0",
+                  textTransform: "none",
+                }}
+                className="anim-fade-up"
+              >
+                Så går en rörspolning till, steg för steg
+              </h3>
+              <p
+                style={{
+                  fontSize: "1.125rem",
+                  lineHeight: 1.8,
+                  marginBottom: "2.5rem",
+                }}
+                className="anim-fade-up"
+              >
+                Vi arbetar metodiskt och skonsamt för att hela avloppssystemet i din villa eller fastighet ska få fritt flöde igen.
+              </p>
 
-              <div className="rs-sign-card">
-                <h3>
-                  <span className="rs-trust-check" aria-hidden="true">✓</span>
-                  <span>Långsam avrinning</span>
-                </h3>
-                <p>
-                  Om vattnet sjunker undan långsamt i duschen eller handfatet och det hörs kluckande ljud i rören håller en förträngning på att bildas.
-                </p>
-              </div>
+              <div
+                className="process-steps-container premium-steps"
+                style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}
+              >
+                <div
+                  className="premium-step-card anim-fade-up"
+                  style={{
+                    position: "relative",
+                    overflow: "hidden",
+                    background: "#ffffff",
+                    border: "1px solid #f1f5f9",
+                    borderRadius: "16px",
+                    padding: "2rem",
+                    boxShadow: "0 10px 25px -5px rgba(0,0,0,0.05)",
+                  }}
+                >
+                  <div style={{ fontSize: "0.85rem", fontWeight: 700, color: "#0284c7", textTransform: "uppercase", letterSpacing: "1.5px", marginBottom: "0.5rem" }}>
+                    Steg 1
+                  </div>
+                  <h4 style={{ fontSize: "1.35rem", fontWeight: 700, marginBottom: "0.5rem", color: "#0f172a", textTransform: "none" }}>
+                    Kontroll och förberedelse
+                  </h4>
+                  <p style={{ lineHeight: 1.7, color: "#475569", margin: 0, fontSize: "1.05rem" }}>
+                    Vi lokaliserar var stoppet eller förträngningen sitter och börjar vid rätt renslucka eller bottenledning så att lossad smuts kan spolas ut fritt mot gatan.
+                  </p>
+                </div>
 
-              <div className="rs-sign-card">
-                <h3>
-                  <span className="rs-trust-check" aria-hidden="true">✓</span>
-                  <span>Dålig lukt från rören</span>
-                </h3>
-                <p>
-                  Unken avloppslukt i kök, badrum eller tvättstuga beror ofta på gamla fett- och slamavlagringar i ledningarna som behöver spolas bort med hetvatten.
-                </p>
-              </div>
+                <div
+                  className="premium-step-card anim-fade-up"
+                  style={{
+                    position: "relative",
+                    overflow: "hidden",
+                    background: "#ffffff",
+                    border: "1px solid #f1f5f9",
+                    borderRadius: "16px",
+                    padding: "2rem",
+                    boxShadow: "0 10px 25px -5px rgba(0,0,0,0.05)",
+                  }}
+                >
+                  <div style={{ fontSize: "0.85rem", fontWeight: 700, color: "#0284c7", textTransform: "uppercase", letterSpacing: "1.5px", marginBottom: "0.5rem" }}>
+                    Steg 2
+                  </div>
+                  <h4 style={{ fontSize: "1.35rem", fontWeight: 700, marginBottom: "0.5rem", color: "#0f172a", textTransform: "none" }}>
+                    Högtrycksspolning med hetvatten
+                  </h4>
+                  <p style={{ lineHeight: 1.7, color: "#475569", margin: 0, fontSize: "1.05rem" }}>
+                    Med spolbilens roterande munstycke och hetvatten under anpassat tryck löser vi upp fett, tvålrester och beläggningar längs hela rörväggen i kök, badrum och stamledning.
+                  </p>
+                </div>
 
-              <div className="rs-sign-card">
-                <h3>
-                  <span className="rs-trust-check" aria-hidden="true">✓</span>
-                  <span>Återkommande rörproblem</span>
-                </h3>
-                <p>
-                  När du har rensat vattenlåset men problemet kommer tillbaka efter några veckor sitter beläggningen djupare in i avloppssystemet.
-                </p>
+                <div
+                  className="premium-step-card anim-fade-up"
+                  style={{
+                    position: "relative",
+                    overflow: "hidden",
+                    background: "#ffffff",
+                    border: "1px solid #f1f5f9",
+                    borderRadius: "16px",
+                    padding: "2rem",
+                    boxShadow: "0 10px 25px -5px rgba(0,0,0,0.05)",
+                  }}
+                >
+                  <div style={{ fontSize: "0.85rem", fontWeight: 700, color: "#0284c7", textTransform: "uppercase", letterSpacing: "1.5px", marginBottom: "0.5rem" }}>
+                    Steg 3
+                  </div>
+                  <h4 style={{ fontSize: "1.35rem", fontWeight: 700, marginBottom: "0.5rem", color: "#0f172a", textTransform: "none" }}>
+                    Flödeskontroll och kamerainspektion vid behov
+                  </h4>
+                  <p style={{ lineHeight: 1.7, color: "#475569", margin: 0, fontSize: "1.05rem" }}>
+                    Vi återmonterar vattenlås, testar avrinningen noggrant och torkar rent runt arbetsplatsen. Vid återkommande problem kan vi direkt filma ledningen för att kontrollera rörens skick.
+                  </p>
+                </div>
               </div>
             </div>
           </div>
         </section>
 
         {/* PRISER */}
-        <section className="rs-section" style={{ background: "#ffffff" }} aria-labelledby="rorspolning-priser-heading">
-          <div className="rs-container">
-            <div className="rs-section-header">
-              <h2 id="rorspolning-priser-heading">Fasta priser på rörspolning</h2>
-              <p>
+        <section
+          style={{
+            background: "#faf8f5",
+            padding: "80px 0",
+            position: "relative",
+            zIndex: 2,
+          }}
+          aria-labelledby="rorspolning-priser-heading"
+        >
+          <div style={{ maxWidth: "min(1400px, 94vw)", margin: "0 auto", padding: "0 1rem" }}>
+            <div style={{ textAlign: "center", maxWidth: "680px", margin: "0 auto 3.5rem" }}>
+              <h2
+                id="rorspolning-priser-heading"
+                style={{
+                  fontSize: "clamp(1.85rem, 3.5vw, 2.5rem)",
+                  fontWeight: 800,
+                  color: "#0f172a",
+                  marginBottom: "0.85rem",
+                  textTransform: "none",
+                }}
+              >
+                Fasta priser på rörspolning
+              </h2>
+              <p style={{ color: "#64748b", fontSize: "1.1rem", lineHeight: 1.6, margin: 0 }}>
                 Våra fasta och transparenta priser för dig som privatkund är alltid inklusive moms. Kontakta oss för bokning eller vid akuta ärenden.
               </p>
             </div>
@@ -599,28 +672,19 @@ export default async function RorspolningPage() {
           </div>
         </section>
 
-        {/* AREA SERVED */}
-        <section className="rs-section" style={{ background: "#faf8f5" }} aria-labelledby="rorspolning-omraden-heading">
-          <div className="rs-container">
-            <div className="rs-areas-box">
-              <h2 id="rorspolning-omraden-heading">Områden vi utför rörspolning i</h2>
-              <p>
-                Vi hjälper villaägare, bostadsrättsföreningar och företag i södra och norra Stockholm samt Södertälje med omnejd.
-              </p>
-              <div className="rs-area-pills">
-                {AREAS_SERVED.map((area) => (
-                  <span key={area} className="rs-area-pill">
-                    {area}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* SHORT FORM */}
-        <section id="offert-form" className="rs-section" style={{ background: "#ffffff", scrollMarginTop: "95px" }} aria-label="Boka rörspolning eller begär offert">
-          <div className="rs-container">
+        {/* KORT FORMULÄR */}
+        <section
+          id="offert-form"
+          style={{
+            background: "#ffffff",
+            padding: "80px 0",
+            scrollMarginTop: "95px",
+            position: "relative",
+            zIndex: 2,
+          }}
+          aria-label="Boka rörspolning eller begär offert"
+        >
+          <div style={{ maxWidth: "min(1280px, 92vw)", margin: "0 auto" }}>
             <QuickLeadForm
               formType="rorspolning"
               heading="Boka rörspolning eller få offert"
@@ -632,11 +696,32 @@ export default async function RorspolningPage() {
         </section>
 
         {/* FAQ */}
-        <section className="rs-section" style={{ background: "#f8fafc" }} aria-labelledby="rorspolning-faq-heading">
-          <div className="rs-container" style={{ maxWidth: "860px" }}>
-            <div className="rs-section-header">
-              <h2 id="rorspolning-faq-heading">Vanliga frågor om rörspolning</h2>
-              <p>Svar på de vanligaste frågorna om högtrycksspolning med spolbil, intervall och ROT-avdrag.</p>
+        <section
+          style={{
+            background: "#faf8f5",
+            padding: "80px 0",
+            position: "relative",
+            zIndex: 2,
+          }}
+          aria-labelledby="rorspolning-faq-heading"
+        >
+          <div style={{ maxWidth: "860px", width: "92vw", margin: "0 auto" }}>
+            <div style={{ textAlign: "center", marginBottom: "3rem" }}>
+              <h2
+                id="rorspolning-faq-heading"
+                style={{
+                  fontSize: "clamp(1.85rem, 3.5vw, 2.4rem)",
+                  fontWeight: 800,
+                  color: "#0f172a",
+                  marginBottom: "0.75rem",
+                  textTransform: "none",
+                }}
+              >
+                Vanliga frågor om rörspolning
+              </h2>
+              <p style={{ color: "#475569", fontSize: "1.08rem", margin: 0 }}>
+                Svar på de vanligaste frågorna om högtrycksspolning med spolbil, intervall och ROT-avdrag.
+              </p>
             </div>
 
             <div className="nordx-faq-list" style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
@@ -652,60 +737,106 @@ export default async function RorspolningPage() {
           </div>
         </section>
 
-        {/* FINAL CTA BAND */}
+        {/* AVSLUTANDE CTA (SAMMA SOM ÖVRIGA TJÄNSTESIDOR) */}
         <section
           className="bottom-service-cta"
           style={{
             background: "#0284c7",
             color: "#ffffff",
-            padding: "76px 20px",
+            padding: "80px 20px",
             textAlign: "center",
             position: "relative",
             overflow: "hidden",
+            marginTop: 0,
+            width: "100vw",
+            marginLeft: "calc(-50vw + 50%)",
+            boxSizing: "border-box",
+            zIndex: 2,
           }}
         >
-          <div style={{ maxWidth: "820px", margin: "0 auto", position: "relative", zIndex: 2 }}>
+          <style
+            dangerouslySetInnerHTML={{
+              __html: `
+                .bottom-service-cta h2, .bottom-service-cta p {
+                  text-transform: none !important;
+                }
+                .bottom-service-cta p {
+                  font-weight: 400 !important;
+                }
+                .bottom-service-cta .cta-btn-header-match {
+                  background: #ffffff !important;
+                  color: #000000 !important;
+                  border: 1px solid #ffffff !important;
+                  border-radius: 6px !important;
+                  padding: 0.75rem 1.75rem !important;
+                  font-weight: 600 !important;
+                  font-size: 1rem !important;
+                  transition: all 0.3s ease !important;
+                  text-decoration: none;
+                  display: inline-block;
+                  text-transform: none !important;
+                  box-shadow: none !important;
+                  transform: none !important;
+                }
+                .bottom-service-cta .cta-btn-header-match:hover {
+                  background: #ffffff !important;
+                  color: #000000 !important;
+                  border: 1px solid #ffffff !important;
+                  box-shadow: 0 4px 15px rgba(0,0,0,0.1) !important;
+                  transform: translateY(-4px) !important;
+                }
+                @media (max-width: 768px) {
+                  .cta-heading { white-space: normal !important; }
+                  .cta-buttons { flex-wrap: nowrap !important; gap: 0.8rem !important; width: 100%; }
+                  .cta-buttons .cta-btn-header-match { padding: 14px 10px !important; flex: 1; text-align: center; justify-content: center; width: 100%; box-sizing: border-box; white-space: nowrap !important; font-size: 1.05rem !important; }
+                }
+              `,
+            }}
+          />
+          <div style={{ position: "absolute", top: "-50%", left: "-10%", width: "500px", height: "500px", background: "radial-gradient(circle, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0) 70%)", borderRadius: "50%", pointerEvents: "none" }}></div>
+          <div style={{ position: "absolute", bottom: "-50%", right: "-10%", width: "400px", height: "400px", background: "radial-gradient(circle, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0) 70%)", borderRadius: "50%", pointerEvents: "none" }}></div>
+
+          <div className="container" style={{ maxWidth: "900px", margin: "0 auto", position: "relative", zIndex: 2 }}>
             <h2
               style={{
-                fontSize: "clamp(1.65rem, 3.2vw, 2.45rem)",
+                fontSize: "clamp(1.5rem, 3vw, 2.5rem)",
                 fontWeight: 800,
                 marginBottom: "1rem",
                 color: "#ffffff",
                 lineHeight: 1.2,
-                textTransform: "none",
               }}
+              className="cta-heading anim-mask-text"
             >
-              Behöver du spola rören eller få bort ett stopp?
+              <span className="anim-mask-inner">Behöver du spola rören eller få bort ett stopp?</span>
             </h2>
             <p
               style={{
-                fontSize: "1.12rem",
+                fontSize: "1.15rem",
                 lineHeight: 1.6,
-                marginBottom: "2rem",
-                color: "rgba(255, 255, 255, 0.94)",
+                marginBottom: "2.5rem",
+                opacity: 0.9,
               }}
+              className="anim-fade-up"
             >
-              Ring oss direkt för snabb hjälp med spolbil eller boka en genomgång av husets avloppssystem.
+              Ring oss direkt för snabb hjälp med spolbil eller skicka en förfrågan för en genomgång av fastighetens avloppssystem.
             </p>
-            <a
-              href="tel:+46727222232"
+            <div
+              className="cta-buttons"
               style={{
-                display: "inline-flex",
-                alignItems: "center",
+                display: "flex",
+                gap: "1rem",
                 justifyContent: "center",
-                gap: "10px",
-                background: "#ffffff",
-                color: "#0f172a",
-                fontWeight: 800,
-                fontSize: "1.12rem",
-                padding: "16px 30px",
-                borderRadius: "10px",
-                textDecoration: "none",
-                boxShadow: "0 10px 25px rgba(0, 0, 0, 0.14)",
+                flexWrap: "nowrap",
+                alignItems: "center",
               }}
             >
-              <span>Ring oss: 072-722 22 32</span>
-            </a>
+              <a href="#offert-form" className="cta-btn-header-match anim-fade-up" data-anim-delay="250">
+                Få offert
+              </a>
+              <a href="tel:+46727222232" className="cta-btn-header-match anim-fade-up" data-anim-delay="250">
+                Ring: 072-722 22 32
+              </a>
+            </div>
           </div>
         </section>
       </main>

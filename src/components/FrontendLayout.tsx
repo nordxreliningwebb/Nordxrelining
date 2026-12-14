@@ -156,6 +156,7 @@ export default function FrontendLayout({ children }: { children: React.ReactNode
                         <svg className="dropdown-icon" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
                     </Link>
                     <ul className="desktop-submenu" role="menu" aria-label="Tjänster">
+                        <li role="none"><Link href="/akut-stopp-i-avlopp" role="menuitem">Akut stopp</Link></li>
                         <li role="none"><Link href="/stamspolning" role="menuitem">Stamspolning</Link></li>
                         <li role="none"><Link href="/rorspolning" role="menuitem">Rörspolning</Link></li>
                         <li role="none"><Link href="/rorinspektion" role="menuitem">Rörinspektion</Link></li>
@@ -192,7 +193,8 @@ export default function FrontendLayout({ children }: { children: React.ReactNode
                             <polyline points="9 18 15 12 9 6"></polyline>
                         </svg>
                     </a>
-                    <ul className="mobile-submenu" id="mobile-tjanster-submenu" style={{ maxHeight: isMobileSubmenuOpen ? '360px' : '0', overflow: 'hidden', transition: 'max-height 0.35s ease-out' }}>
+                    <ul className="mobile-submenu" id="mobile-tjanster-submenu" style={{ maxHeight: isMobileSubmenuOpen ? '420px' : '0', overflow: 'hidden', transition: 'max-height 0.35s ease-out' }}>
+                        <li><Link href="/akut-stopp-i-avlopp">Akut stopp</Link></li>
                         <li><Link href="/stamspolning">Stamspolning</Link></li>
                         <li><Link href="/rorspolning">Rörspolning</Link></li>
                         <li><Link href="/rorinspektion">Rörinspektion</Link></li>
@@ -242,6 +244,7 @@ export default function FrontendLayout({ children }: { children: React.ReactNode
             <nav className="footer-links-col anim-stagger-item anim-fade-up" aria-label="Våra Tjänster">
                 <h3>Våra tjänster</h3>
                 <ul>
+                    <li><Link href="/akut-stopp-i-avlopp">Akut stopp</Link></li>
                     <li><Link href="/stamspolning">Stamspolning</Link></li>
                     <li><Link href="/rorspolning">Rörspolning</Link></li>
                     <li><Link href="/relining">Relining</Link></li>

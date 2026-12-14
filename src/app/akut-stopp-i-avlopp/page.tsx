@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import FrontendLayout from "@/components/FrontendLayout";
+import ServicePageClientLogic from "@/components/public/ServicePageClientLogic";
+import StamspolningPipeCanvas from "@/components/public/StamspolningPipeCanvas";
 import PricePlanCard, { FALLBACK_PRIVATE_PLANS } from "@/components/public/PricePlanCard";
 import QuickLeadForm from "@/components/public/QuickLeadForm";
 import FAQAccordionClient from "@/components/public/FAQAccordionClient";
@@ -119,299 +121,141 @@ export default async function AkutStoppPage() {
 
   return (
     <FrontendLayout>
-      <style dangerouslySetInnerHTML={{ __html: `
-        #main-header .nav-links a {
-          color: #111111 !important;
-        }
-        #main-header .nav-links a:hover {
-          color: #0284c7 !important;
-        }
-        #main-header #logo-img {
-          filter: none !important;
-        }
-        #main-header .menu-toggle span {
-          background-color: #111111 !important;
-        }
+      <style
+        dangerouslySetInnerHTML={{
+          __html: `
+            #main-header .nav-links a {
+              color: #111111 !important;
+            }
+            #main-header .nav-links a:hover {
+              color: var(--primary-color) !important;
+            }
+            #main-header #logo-img {
+              filter: none !important;
+              content: url('/logo.png') !important;
+            }
+            #main-header .menu-toggle span {
+              background-color: #111111 !important;
+            }
 
-        .lp-hero {
-          background: #faf8f5;
-          padding: 130px 0 72px;
-        }
-        .lp-container {
-          max-width: min(1280px, 92vw);
-          margin: 0 auto;
-        }
-        .lp-hero-grid {
-          display: grid;
-          grid-template-columns: 1.15fr 0.85fr;
-          gap: 3rem;
-          align-items: center;
-        }
-        .lp-badge {
-          display: inline-flex;
-          align-items: center;
-          gap: 8px;
-          background: #fee2e2;
-          color: #991b1b;
-          font-weight: 700;
-          font-size: 0.85rem;
-          padding: 6px 14px;
-          border-radius: 999px;
-          margin-bottom: 1.1rem;
-        }
-        .lp-badge-dot {
-          width: 8px;
-          height: 8px;
-          background: #dc2626;
-          border-radius: 50%;
-          box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.2);
-        }
-        .lp-h1 {
-          font-size: clamp(2rem, 4.2vw, 3.25rem);
-          font-weight: 800;
-          color: #0f172a;
-          line-height: 1.12;
-          letter-spacing: -0.02em;
-          margin: 0 0 1.1rem 0;
-          text-transform: none !important;
-        }
-        .lp-sub {
-          font-size: clamp(1.05rem, 2vw, 1.22rem);
-          color: #334155;
-          line-height: 1.55;
-          margin: 0 0 1.75rem 0;
-          max-width: 620px;
-        }
-        .lp-cta-row {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 0.9rem;
-          margin-bottom: 1.75rem;
-        }
-        .lp-btn-primary {
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          gap: 10px;
-          background: #0284c7;
-          color: #ffffff !important;
-          font-weight: 700;
-          font-size: 1.08rem;
-          padding: 16px 26px;
-          border-radius: 10px;
-          text-decoration: none !important;
-          box-shadow: 0 8px 20px rgba(2, 132, 199, 0.28);
-          transition: background-color 0.2s ease, transform 0.15s ease;
-        }
-        .lp-btn-primary:hover {
-          background: #0369a1;
-          transform: translateY(-2px);
-        }
-        .lp-btn-secondary {
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          background: #ffffff;
-          color: #0f172a !important;
-          border: 2px solid #cbd5e1;
-          font-weight: 700;
-          font-size: 1.05rem;
-          padding: 14px 24px;
-          border-radius: 10px;
-          text-decoration: none !important;
-          transition: border-color 0.2s ease, background-color 0.2s ease;
-        }
-        .lp-btn-secondary:hover {
-          border-color: #0284c7;
-          background: #f8fafc;
-        }
-        .lp-trust-row {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 0.65rem 1.25rem;
-          padding-top: 1rem;
-          border-top: 1px solid #e2e8f0;
-          font-size: 0.94rem;
-          font-weight: 600;
-          color: #1e293b;
-        }
-        .lp-trust-item {
-          display: inline-flex;
-          align-items: center;
-          gap: 6px;
-        }
-        .lp-trust-star {
-          color: #f59e0b;
-          font-size: 1.05rem;
-        }
-        .lp-trust-check {
-          color: #0284c7;
-          font-weight: 800;
-        }
-        .lp-hero-image-wrap {
-          position: relative;
-          border-radius: 24px;
-          overflow: hidden;
-          box-shadow: 0 20px 45px rgba(15, 23, 42, 0.1);
-          aspect-ratio: 4 / 3;
-          background: #e2e8f0;
-        }
+            .service-hero-grid {
+              display: grid;
+              grid-template-columns: 1.22fr 0.78fr;
+              gap: 3rem;
+              align-items: center;
+            }
+            .service-hero-card {
+              background: #ffffff;
+              border-radius: 32px;
+              padding: 3.5rem 2.5rem;
+              box-shadow: 0 20px 40px rgba(0, 0, 0, 0.03);
+              z-index: 2;
+              position: relative;
+              min-width: 0;
+            }
+            .service-cta-row {
+              display: flex;
+              flex-wrap: wrap;
+              gap: 0.9rem;
+              margin-bottom: 1.75rem;
+            }
+            .service-btn-primary {
+              display: inline-flex;
+              align-items: center;
+              justify-content: center;
+              gap: 0.55rem;
+              border-radius: 8px;
+              padding: 1rem 1.75rem;
+              background: #0284c7;
+              color: #ffffff !important;
+              font-weight: 700;
+              font-size: 1.05rem;
+              text-decoration: none !important;
+              border: none;
+              box-shadow: 0 8px 20px rgba(2, 132, 199, 0.25);
+              transition: background-color 0.2s ease, transform 0.15s ease;
+            }
+            .service-btn-primary:hover {
+              background: #0369a1;
+              transform: translateY(-2px);
+            }
+            .service-btn-secondary {
+              display: inline-flex;
+              align-items: center;
+              justify-content: center;
+              border-radius: 8px;
+              padding: 1rem 1.5rem;
+              background: #ffffff;
+              color: #0f172a !important;
+              border: 1.5px solid #cbd5e1;
+              font-weight: 700;
+              font-size: 1.02rem;
+              text-decoration: none !important;
+              transition: border-color 0.2s ease, background-color 0.2s ease;
+            }
+            .service-btn-secondary:hover {
+              border-color: #0284c7;
+              background: #f8fafc;
+            }
+            .service-trust-row {
+              display: flex;
+              align-items: center;
+              flex-wrap: nowrap !important;
+              gap: clamp(0.45rem, 0.78vw, 0.9rem);
+              padding-top: 1.25rem;
+              border-top: 1px solid #e2e8f0;
+              font-size: clamp(0.68rem, 0.76vw, 0.84rem);
+              font-weight: 600;
+              color: #1e293b;
+              white-space: nowrap !important;
+              overflow-x: auto;
+              scrollbar-width: none;
+              -ms-overflow-style: none;
+            }
+            .service-trust-row::-webkit-scrollbar {
+              display: none;
+            }
+            .service-trust-item {
+              display: inline-flex;
+              align-items: center;
+              gap: 4px;
+              flex-shrink: 0;
+              white-space: nowrap !important;
+            }
+            .service-trust-star {
+              color: #f59e0b;
+              font-size: 0.95em;
+            }
+            .service-trust-check {
+              color: #0284c7;
+              font-weight: 800;
+            }
 
-        .lp-section {
-          padding: 72px 0;
-        }
-        .lp-section-header {
-          text-align: center;
-          max-width: 720px;
-          margin: 0 auto 3rem;
-        }
-        .lp-section-header h2 {
-          font-size: clamp(1.75rem, 3.2vw, 2.4rem);
-          font-weight: 800;
-          color: #0f172a;
-          margin: 0 0 0.75rem 0;
-          line-height: 1.2;
-          text-transform: none !important;
-        }
-        .lp-section-header p {
-          font-size: 1.08rem;
-          color: #475569;
-          line-height: 1.6;
-          margin: 0;
-        }
-
-        .lp-steps-grid {
-          display: grid;
-          grid-template-columns: repeat(3, 1fr);
-          gap: 1.5rem;
-        }
-        .lp-step-card {
-          background: #ffffff;
-          border: 1px solid #e2e8f0;
-          border-radius: 20px;
-          padding: 2rem 1.75rem;
-          box-shadow: 0 10px 25px rgba(15, 23, 42, 0.04);
-        }
-        .lp-step-num {
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          width: 40px;
-          height: 40px;
-          border-radius: 12px;
-          background: #e0f2fe;
-          color: #0284c7;
-          font-weight: 800;
-          font-size: 1.1rem;
-          margin-bottom: 1rem;
-        }
-        .lp-step-card h3 {
-          font-size: 1.25rem;
-          font-weight: 700;
-          color: #0f172a;
-          margin: 0 0 0.6rem 0;
-          text-transform: none !important;
-        }
-        .lp-step-card p {
-          color: #475569;
-          font-size: 1rem;
-          line-height: 1.6;
-          margin: 0;
-        }
-
-        .lp-problems-grid {
-          display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-          gap: 1.25rem;
-        }
-        .lp-problem-card {
-          background: #ffffff;
-          border: 1px solid #e2e8f0;
-          border-radius: 18px;
-          padding: 1.6rem 1.5rem;
-          display: flex;
-          flex-direction: column;
-          gap: 0.5rem;
-        }
-        .lp-problem-card h3 {
-          font-size: 1.15rem;
-          font-weight: 700;
-          color: #0f172a;
-          margin: 0;
-          display: flex;
-          align-items: center;
-          gap: 8px;
-          text-transform: none !important;
-        }
-        .lp-problem-card p {
-          color: #475569;
-          font-size: 0.96rem;
-          line-height: 1.55;
-          margin: 0;
-        }
-
-        .lp-areas-box {
-          background: #0284c7;
-          color: #ffffff;
-          border-radius: 24px;
-          padding: 3rem 2rem;
-          text-align: center;
-        }
-        .lp-areas-box h2 {
-          font-size: clamp(1.65rem, 3vw, 2.25rem);
-          font-weight: 800;
-          color: #ffffff;
-          margin: 0 0 0.75rem 0;
-          text-transform: none !important;
-        }
-        .lp-areas-box p {
-          color: rgba(255, 255, 255, 0.92);
-          font-size: 1.05rem;
-          max-width: 640px;
-          margin: 0 auto 1.75rem;
-          line-height: 1.6;
-        }
-        .lp-area-pills {
-          display: flex;
-          flex-wrap: wrap;
-          justify-content: center;
-          gap: 0.65rem;
-        }
-        .lp-area-pill {
-          background: rgba(255, 255, 255, 0.16);
-          border: 1px solid rgba(255, 255, 255, 0.3);
-          color: #ffffff;
-          font-weight: 600;
-          font-size: 0.95rem;
-          padding: 8px 18px;
-          border-radius: 999px;
-        }
-
-        @media (max-width: 900px) {
-          .lp-hero {
-            margin-top: -85px;
-            padding: 102px 0 44px;
-          }
-          .lp-hero-grid {
-            grid-template-columns: 1fr;
-            gap: 1.75rem;
-          }
-          .lp-cta-row {
-            flex-direction: column;
-          }
-          .lp-btn-primary,
-          .lp-btn-secondary {
-            width: 100%;
-            box-sizing: border-box;
-          }
-          .lp-steps-grid {
-            grid-template-columns: 1fr;
-          }
-          .lp-section {
-            padding: 52px 0;
-          }
-        }
-      ` }} />
+            @media (max-width: 900px) {
+              .service-hero-grid {
+                grid-template-columns: 1fr !important;
+                gap: 3.5rem !important;
+              }
+              .swoosh-hero {
+                margin-top: -85px !important;
+                padding: 115px 0 60px 0 !important;
+              }
+              .service-hero-card {
+                padding: 2.25rem 1.5rem;
+                border-radius: 24px;
+              }
+              .service-cta-row {
+                flex-direction: column;
+              }
+              .service-btn-primary,
+              .service-btn-secondary {
+                width: 100%;
+                box-sizing: border-box;
+              }
+            }
+          `,
+        }}
+      />
 
       <script
         type="application/ld+json"
@@ -422,27 +266,57 @@ export default async function AkutStoppPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
       />
 
-      <main id="main-content">
-        {/* HERO ABOVE THE FOLD */}
-        <section className="lp-hero" aria-labelledby="akut-hero-heading">
-          <div className="lp-container">
-            <div className="lp-hero-grid">
-              <div>
-                <div className="lp-badge">
-                  <span className="lp-badge-dot" aria-hidden="true"></span>
-                  <span>Avloppsjour öppen dygnet runt</span>
-                </div>
+      <ServicePageClientLogic />
 
-                <h1 id="akut-hero-heading" className="lp-h1">
+      <main id="main-content">
+        {/* HERO MED VITT KORT VÄNSTER & RÖRRAM HÖGER */}
+        <section
+          className="swoosh-hero"
+          style={{
+            backgroundColor: "#faf8f5",
+            padding: "160px 0 100px 0",
+            overflow: "hidden",
+          }}
+        >
+          <div
+            className="container"
+            style={{
+              maxWidth: "1400px",
+              width: "95%",
+              margin: "0 auto",
+              padding: "0",
+            }}
+          >
+            <div className="service-hero-grid">
+              {/* Vänster: Vitt kort */}
+              <div className="service-hero-card">
+                <h1
+                  style={{
+                    fontSize: "clamp(2rem, 3.3vw, 2.9rem)",
+                    fontWeight: 800,
+                    color: "#0f172a",
+                    lineHeight: 1.12,
+                    marginBottom: "1.35rem",
+                    letterSpacing: "-0.02em",
+                    textTransform: "none",
+                  }}
+                >
                   Stopp i avlopp? Vi kommer akut dygnet runt
                 </h1>
 
-                <p className="lp-sub">
-                  Spolning av stopp i avlopp, rör, toalett, kök och dusch. Snabb utryckning med spolbil.
+                <p
+                  style={{
+                    fontSize: "1.18rem",
+                    color: "#475569",
+                    lineHeight: 1.6,
+                    marginBottom: "2rem",
+                  }}
+                >
+                  Spolning av stopp i avlopp, rör, toalett, kök och dusch. Snabb utryckning med spolbil i hela Stockholm och Södertälje med omnejd.
                 </p>
 
-                <div className="lp-cta-row">
-                  <a href="tel:+46727222232" className="lp-btn-primary">
+                <div className="service-cta-row">
+                  <a href="tel:+46727222232" className="service-btn-primary">
                     <svg
                       width="20"
                       height="20"
@@ -458,153 +332,323 @@ export default async function AkutStoppPage() {
                     </svg>
                     <span>Ring jouren: 072-722 22 32</span>
                   </a>
-                  <a href="#offert-form" className="lp-btn-secondary">
+                  <a href="#offert-form" className="service-btn-secondary">
                     Få offert
                   </a>
                 </div>
 
-                <div className="lp-trust-row" aria-label="Trygghetsgarantier">
-                  <span className="lp-trust-item">
-                    <span className="lp-trust-star" aria-hidden="true">★</span>
+                <div className="service-trust-row" aria-label="Trygghetsgarantier">
+                  <span className="service-trust-item">
+                    <span className="service-trust-star" aria-hidden="true">★</span>
                     <span>{ratingFormatted}/5 på Google</span>
                   </span>
-                  <span className="lp-trust-item">
-                    <span className="lp-trust-check" aria-hidden="true">✓</span>
+                  <span className="service-trust-item">
+                    <span className="service-trust-check" aria-hidden="true">✓</span>
                     <span>Fasta priser efter ROT</span>
                   </span>
-                  <span className="lp-trust-item">
-                    <span className="lp-trust-check" aria-hidden="true">✓</span>
+                  <span className="service-trust-item">
+                    <span className="service-trust-check" aria-hidden="true">✓</span>
                     <span>Jour dygnet runt</span>
                   </span>
-                  <span className="lp-trust-item">
-                    <span className="lp-trust-check" aria-hidden="true">✓</span>
+                  <span className="service-trust-item">
+                    <span className="service-trust-check" aria-hidden="true">✓</span>
                     <span>20 års materialgaranti på relining</span>
                   </span>
                 </div>
               </div>
 
-              <div className="lp-hero-image-wrap">
+              {/* Höger: Rund bild med fotorealistisk rörram */}
+              <div
+                style={{
+                  position: "relative",
+                  width: "100%",
+                  maxWidth: "560px",
+                  aspectRatio: "1/1",
+                  margin: "0 auto",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  overflow: "hidden",
+                  borderRadius: "50%",
+                }}
+                className="anim-fade-right"
+                data-anim-delay="200"
+              >
                 <Image
                   src="/valkommen-opt.jpeg"
-                  alt="NordX Relining servicebil redo för akut utryckning"
+                  alt="NordX Relining jourbil för akut stopp i avlopp"
                   fill
-                  sizes="(max-width: 900px) 92vw, 520px"
-                  style={{ objectFit: "cover" }}
+                  sizes="(max-width: 900px) 90vw, 560px"
+                  style={{ objectFit: "cover", zIndex: 1 }}
                   priority
+                />
+                <img
+                  src="/pipe_frame.png"
+                  alt="Rörram"
+                  style={{
+                    position: "absolute",
+                    width: "100%",
+                    height: "100%",
+                    objectFit: "cover",
+                    zIndex: 2,
+                    mixBlendMode: "multiply",
+                    pointerEvents: "none",
+                    transform: "scale(1.25)",
+                  }}
                 />
               </div>
             </div>
           </div>
         </section>
 
-        {/* 1. SÅ GÅR DET TILL */}
-        <section className="lp-section" style={{ background: "#ffffff" }} aria-labelledby="sa-gar-det-till-heading">
-          <div className="lp-container">
-            <div className="lp-section-header">
-              <h2 id="sa-gar-det-till-heading">Så går det till</h2>
-              <p>
-                När avloppet står stilla behöver det gå snabbt och rätt till från första samtalet.
+        {/* TJÄNSTESEKTIONS-LAYOUT MED DYNAMISK RÖR- OCH SPOLANIMATION */}
+        <section
+          className="service-page-content"
+          id="stamspolning-content"
+          style={{
+            padding: "100px 0",
+            background: "#ffffff",
+            position: "relative",
+            overflow: "hidden",
+          }}
+        >
+          <StamspolningPipeCanvas />
+
+          <div
+            className="container layout-wrapper"
+            style={{
+              maxWidth: "1400px",
+              width: "95%",
+              margin: "0 auto",
+              position: "relative",
+              zIndex: 2,
+            }}
+          >
+            {/* Övre textblock */}
+            <div
+              className="intro-text-block"
+              id="intro-text"
+              style={{
+                maxWidth: "650px",
+                marginRight: "auto",
+                marginLeft: "0",
+                marginBottom: "6rem",
+              }}
+            >
+              <h2
+                style={{
+                  fontSize: "2.5rem",
+                  marginBottom: "1.5rem",
+                  color: "#0f172a",
+                  textTransform: "none",
+                }}
+                className="anim-fade-left"
+              >
+                Vanliga stopp vi löser med spolbil
+              </h2>
+              <p
+                style={{
+                  fontSize: "1.125rem",
+                  lineHeight: 1.8,
+                  marginBottom: "1.5rem",
+                }}
+                className="anim-fade-right"
+              >
+                Ett akut stopp i avloppet riskerar snabbt att leda till översvämning och kostsamma fuktskador. Vår avloppsjour är bemannad dygnet runt under årets alla dagar för att rycka ut med komplett spolbilsutrustning i Stockholm syd, Huddinge, Södertälje, Nykvarn, Trosa, Täby, Vallentuna och övriga länet.
+              </p>
+
+              <h3
+                style={{
+                  fontSize: "1.75rem",
+                  marginBottom: "1rem",
+                  color: "#0f172a",
+                  marginTop: "2.5rem",
+                  textTransform: "none",
+                }}
+                className="anim-fade-up"
+              >
+                Kök, toalett, dusch och golvbrunn
+              </h3>
+              <p
+                style={{
+                  fontSize: "1.125rem",
+                  lineHeight: 1.8,
+                  marginBottom: "1.5rem",
+                }}
+                className="anim-fade-right"
+              >
+                Vi åtgärdar akuta stopp i köksavlopp där matfett och beläggningar täppt igen rören, översvämmade toaletter samt stående vatten i dusch och golvbrunn. Med hetvatten under anpassat tryck löser vi upp proppen skonsamt på djupet utan kemikalier som skadar rören.
+              </p>
+
+              <h3
+                style={{
+                  fontSize: "1.75rem",
+                  marginBottom: "1rem",
+                  color: "#0f172a",
+                  marginTop: "2.5rem",
+                  textTransform: "none",
+                }}
+                className="anim-fade-up"
+              >
+                Stamledning och återkommande stopp
+              </h3>
+              <p
+                style={{
+                  fontSize: "1.125rem",
+                  lineHeight: 1.8,
+                  marginBottom: "2rem",
+                }}
+                className="anim-fade-right"
+              >
+                Om flera avlopp påverkas samtidigt sitter stoppet ofta längre ner i husets huvudstam eller i markledningen ut mot gatan. Har du återkommande stopp har våra tekniker alltid kamera med sig i bilen för att{" "}
+                <Link href="/rorinspektion" style={{ color: "#0284c7", fontWeight: 700, textDecoration: "underline" }}>
+                  filma rören
+                </Link>{" "}
+                och ta reda på om stoppet orsakas av rötter, sprickor eller sättningar som kan åtgärdas smidigt med{" "}
+                <Link href="/relining" style={{ color: "#0284c7", fontWeight: 700, textDecoration: "underline" }}>
+                  relining
+                </Link>
+                .
               </p>
             </div>
 
-            <div className="lp-steps-grid">
-              <div className="lp-step-card">
-                <div className="lp-step-num">1</div>
-                <h3>Du ringer vår jour</h3>
-                <p>
-                  Ring 072-722 22 32 dygnet runt. Du får prata direkt med oss, beskriver kort problemet och får tydligt besked om pris och ankomsttid.
-                </p>
-              </div>
+            {/* Nedre stegblock */}
+            <div
+              className="steps-text-block"
+              id="steg-for-steg-heading"
+              style={{
+                maxWidth: "650px",
+                marginRight: "auto",
+                marginLeft: "0",
+                marginBottom: "2rem",
+              }}
+            >
+              <h3
+                style={{
+                  fontSize: "2rem",
+                  marginBottom: "1.5rem",
+                  color: "#0f172a",
+                  paddingTop: "2rem",
+                  borderTop: "1px solid #e2e8f0",
+                  textTransform: "none",
+                }}
+                className="anim-fade-up"
+              >
+                Så går det till, steg för steg
+              </h3>
+              <p
+                style={{
+                  fontSize: "1.125rem",
+                  lineHeight: 1.8,
+                  marginBottom: "2.5rem",
+                }}
+                className="anim-fade-up"
+              >
+                När avloppet står stilla behöver insatsen vara snabb, trygg och tydlig från första samtalet.
+              </p>
 
-              <div className="lp-step-card">
-                <div className="lp-step-num">2</div>
-                <h3>Vi kommer ut med spolbil</h3>
-                <p>
-                  Vår tekniker rycker ut med komplett spolbilsutrustning anpassad för både villor, radhus, bostadsrättsföreningar och lokaler.
-                </p>
-              </div>
+              <div
+                className="process-steps-container premium-steps"
+                style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}
+              >
+                <div
+                  className="premium-step-card anim-fade-up"
+                  style={{
+                    position: "relative",
+                    overflow: "hidden",
+                    background: "#ffffff",
+                    border: "1px solid #f1f5f9",
+                    borderRadius: "16px",
+                    padding: "2rem",
+                    boxShadow: "0 10px 25px -5px rgba(0,0,0,0.05)",
+                  }}
+                >
+                  <div style={{ fontSize: "0.85rem", fontWeight: 700, color: "#0284c7", textTransform: "uppercase", letterSpacing: "1.5px", marginBottom: "0.5rem" }}>
+                    Steg 1
+                  </div>
+                  <h4 style={{ fontSize: "1.35rem", fontWeight: 700, marginBottom: "0.5rem", color: "#0f172a", textTransform: "none" }}>
+                    Du ringer vår jour
+                  </h4>
+                  <p style={{ lineHeight: 1.7, color: "#475569", margin: 0, fontSize: "1.05rem" }}>
+                    Ring 072-722 22 32 när som helst på dygnet. Du får prata direkt med oss, beskriver kort vad som har hänt och får tydligt besked om pris och beräknad ankomsttid.
+                  </p>
+                </div>
 
-              <div className="lp-step-card">
-                <div className="lp-step-num">3</div>
-                <h3>Stoppet åtgärdas och rören kan filmas</h3>
-                <p>
-                  Vi spolar rent rören skonsamt med hetvatten och högt tryck. Vid behov kan vi filma rören direkt på plats för att hitta orsaken till stoppet.
-                </p>
+                <div
+                  className="premium-step-card anim-fade-up"
+                  style={{
+                    position: "relative",
+                    overflow: "hidden",
+                    background: "#ffffff",
+                    border: "1px solid #f1f5f9",
+                    borderRadius: "16px",
+                    padding: "2rem",
+                    boxShadow: "0 10px 25px -5px rgba(0,0,0,0.05)",
+                  }}
+                >
+                  <div style={{ fontSize: "0.85rem", fontWeight: 700, color: "#0284c7", textTransform: "uppercase", letterSpacing: "1.5px", marginBottom: "0.5rem" }}>
+                    Steg 2
+                  </div>
+                  <h4 style={{ fontSize: "1.35rem", fontWeight: 700, marginBottom: "0.5rem", color: "#0f172a", textTransform: "none" }}>
+                    Vi kommer ut med spolbil
+                  </h4>
+                  <p style={{ lineHeight: 1.7, color: "#475569", margin: 0, fontSize: "1.05rem" }}>
+                    Vår jourtekniker rycker ut med spolbil anpassad för både villor, radhus, bostadsrättsföreningar och kommersiella fastigheter.
+                  </p>
+                </div>
+
+                <div
+                  className="premium-step-card anim-fade-up"
+                  style={{
+                    position: "relative",
+                    overflow: "hidden",
+                    background: "#ffffff",
+                    border: "1px solid #f1f5f9",
+                    borderRadius: "16px",
+                    padding: "2rem",
+                    boxShadow: "0 10px 25px -5px rgba(0,0,0,0.05)",
+                  }}
+                >
+                  <div style={{ fontSize: "0.85rem", fontWeight: 700, color: "#0284c7", textTransform: "uppercase", letterSpacing: "1.5px", marginBottom: "0.5rem" }}>
+                    Steg 3
+                  </div>
+                  <h4 style={{ fontSize: "1.35rem", fontWeight: 700, marginBottom: "0.5rem", color: "#0f172a", textTransform: "none" }}>
+                    Stoppet åtgärdas och rören kan filmas
+                  </h4>
+                  <p style={{ lineHeight: 1.7, color: "#475569", margin: 0, fontSize: "1.05rem" }}>
+                    Vi spolar rent avloppet med hetvatten, kontrollerar att flödet är fullt återställt och kan vid behov filma rören direkt på plats för att hitta grundorsaken.
+                  </p>
+                </div>
               </div>
             </div>
           </div>
         </section>
 
-        {/* 2. VANLIGA STOPP VI LÖSER */}
-        <section className="lp-section" style={{ background: "#faf8f5" }} aria-labelledby="vanliga-stopp-heading">
-          <div className="lp-container">
-            <div className="lp-section-header">
-              <h2 id="vanliga-stopp-heading">Vanliga stopp vi löser</h2>
-              <p>
-                Vi åtgärdar alla typer av avloppsstopp utan skadliga kemikalier som sliter på rören.
-              </p>
-            </div>
-
-            <div className="lp-problems-grid">
-              <div className="lp-problem-card">
-                <h3>
-                  <span className="lp-trust-check" aria-hidden="true">✓</span>
-                  <span>Avlopp i kök</span>
-                </h3>
-                <p>
-                  Matfett, kaffesump och diskmedelsrester som har byggt upp en propp i köksavloppet spolas bort med hetvatten.
-                </p>
-              </div>
-
-              <div className="lp-problem-card">
-                <h3>
-                  <span className="lp-trust-check" aria-hidden="true">✓</span>
-                  <span>Stopp i toalett</span>
-                </h3>
-                <p>
-                  När toaletten stiger eller inte spolar undan löser vi blockeringen snabbt och kontrollerar att flödet är helt fritt.
-                </p>
-              </div>
-
-              <div className="lp-problem-card">
-                <h3>
-                  <span className="lp-trust-check" aria-hidden="true">✓</span>
-                  <span>Dusch och golvbrunn</span>
-                </h3>
-                <p>
-                  Stående vatten på badrumsgolvet beror ofta på hår och tvålrester längre in i stickledningen som behöver högtrycksspolas.
-                </p>
-              </div>
-
-              <div className="lp-problem-card">
-                <h3>
-                  <span className="lp-trust-check" aria-hidden="true">✓</span>
-                  <span>Stopp i rör och stamledning</span>
-                </h3>
-                <p>
-                  Om flera avlopp bubblar eller svämmar över samtidigt sitter stoppet ofta i huvudstammen eller bottenledningen ut mot gatan.
-                </p>
-              </div>
-
-              <div className="lp-problem-card">
-                <h3>
-                  <span className="lp-trust-check" aria-hidden="true">✓</span>
-                  <span>Återkommande stopp</span>
-                </h3>
-                <p>
-                  Kommer stoppet tillbaka? Vi spolar rören helt rena i full dimension och erbjuder kamerainspektion för att se om ett rör är skadat.
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* 3. PRISER */}
-        <section className="lp-section" style={{ background: "#ffffff" }} aria-labelledby="akut-priser-heading">
-          <div className="lp-container">
-            <div className="lp-section-header">
-              <h2 id="akut-priser-heading">Priser för privatpersoner</h2>
-              <p>
+        {/* PRISER */}
+        <section
+          style={{
+            background: "#faf8f5",
+            padding: "80px 0",
+            position: "relative",
+            zIndex: 2,
+          }}
+          aria-labelledby="akut-priser-heading"
+        >
+          <div style={{ maxWidth: "min(1400px, 94vw)", margin: "0 auto", padding: "0 1rem" }}>
+            <div style={{ textAlign: "center", maxWidth: "680px", margin: "0 auto 3.5rem" }}>
+              <h2
+                id="akut-priser-heading"
+                style={{
+                  fontSize: "clamp(1.85rem, 3.5vw, 2.5rem)",
+                  fontWeight: 800,
+                  color: "#0f172a",
+                  marginBottom: "0.85rem",
+                  textTransform: "none",
+                }}
+              >
+                Priser för privatpersoner
+              </h2>
+              <p style={{ color: "#64748b", fontSize: "1.1rem", lineHeight: 1.6, margin: 0 }}>
                 Våra fasta och transparenta priser för dig som privatkund är alltid inklusive moms. Kontakta oss för bokning eller vid akuta ärenden.
               </p>
             </div>
@@ -628,28 +672,19 @@ export default async function AkutStoppPage() {
           </div>
         </section>
 
-        {/* 4. OMRÅDEN VI TÄCKER */}
-        <section className="lp-section" style={{ background: "#faf8f5" }} aria-labelledby="omraden-heading">
-          <div className="lp-container">
-            <div className="lp-areas-box">
-              <h2 id="omraden-heading">Snabb utryckning i ditt område</h2>
-              <p>
-                Med utgångspunkt i Södertälje och Stockholmsområdet är vi snabbt på plats i hela södra och norra Storstockholm samt Sörmland.
-              </p>
-              <div className="lp-area-pills">
-                {AREAS_SERVED.map((area) => (
-                  <span key={area} className="lp-area-pill">
-                    {area}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* 5. KORT KONTAKTFORMULÄR */}
-        <section id="offert-form" className="lp-section" style={{ background: "#ffffff", scrollMarginTop: "95px" }} aria-label="Begär offert eller uppringning">
-          <div className="lp-container">
+        {/* KORT FORMULÄR */}
+        <section
+          id="offert-form"
+          style={{
+            background: "#ffffff",
+            padding: "80px 0",
+            scrollMarginTop: "95px",
+            position: "relative",
+            zIndex: 2,
+          }}
+          aria-label="Begär offert eller uppringning"
+        >
+          <div style={{ maxWidth: "min(1280px, 92vw)", margin: "0 auto" }}>
             <QuickLeadForm
               formType="akut"
               heading="Vill du bli uppringd eller få offert?"
@@ -659,12 +694,33 @@ export default async function AkutStoppPage() {
           </div>
         </section>
 
-        {/* 6. FAQ */}
-        <section className="lp-section" style={{ background: "#f8fafc" }} aria-labelledby="akut-faq-heading">
-          <div className="lp-container" style={{ maxWidth: "860px" }}>
-            <div className="lp-section-header">
-              <h2 id="akut-faq-heading">Vanliga frågor om akut stopp i avlopp</h2>
-              <p>Här hittar du snabba svar om utryckningstid, priser, ROT-avdrag och jour.</p>
+        {/* FAQ */}
+        <section
+          style={{
+            background: "#faf8f5",
+            padding: "80px 0",
+            position: "relative",
+            zIndex: 2,
+          }}
+          aria-labelledby="akut-faq-heading"
+        >
+          <div style={{ maxWidth: "860px", width: "92vw", margin: "0 auto" }}>
+            <div style={{ textAlign: "center", marginBottom: "3rem" }}>
+              <h2
+                id="akut-faq-heading"
+                style={{
+                  fontSize: "clamp(1.85rem, 3.5vw, 2.4rem)",
+                  fontWeight: 800,
+                  color: "#0f172a",
+                  marginBottom: "0.75rem",
+                  textTransform: "none",
+                }}
+              >
+                Vanliga frågor om akut stopp i avlopp
+              </h2>
+              <p style={{ color: "#475569", fontSize: "1.08rem", margin: 0 }}>
+                Här hittar du snabba svar om utryckningstid, priser, ROT-avdrag och jour.
+              </p>
             </div>
 
             <div className="nordx-faq-list" style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
@@ -680,60 +736,106 @@ export default async function AkutStoppPage() {
           </div>
         </section>
 
-        {/* 7. FINAL CTA BAND */}
+        {/* AVSLUTANDE CTA (SAMMA SOM ÖVRIGA TJÄNSTESIDOR) */}
         <section
           className="bottom-service-cta"
           style={{
             background: "#0284c7",
             color: "#ffffff",
-            padding: "76px 20px",
+            padding: "80px 20px",
             textAlign: "center",
             position: "relative",
             overflow: "hidden",
+            marginTop: 0,
+            width: "100vw",
+            marginLeft: "calc(-50vw + 50%)",
+            boxSizing: "border-box",
+            zIndex: 2,
           }}
         >
-          <div style={{ maxWidth: "820px", margin: "0 auto", position: "relative", zIndex: 2 }}>
+          <style
+            dangerouslySetInnerHTML={{
+              __html: `
+                .bottom-service-cta h2, .bottom-service-cta p {
+                  text-transform: none !important;
+                }
+                .bottom-service-cta p {
+                  font-weight: 400 !important;
+                }
+                .bottom-service-cta .cta-btn-header-match {
+                  background: #ffffff !important;
+                  color: #000000 !important;
+                  border: 1px solid #ffffff !important;
+                  border-radius: 6px !important;
+                  padding: 0.75rem 1.75rem !important;
+                  font-weight: 600 !important;
+                  font-size: 1rem !important;
+                  transition: all 0.3s ease !important;
+                  text-decoration: none;
+                  display: inline-block;
+                  text-transform: none !important;
+                  box-shadow: none !important;
+                  transform: none !important;
+                }
+                .bottom-service-cta .cta-btn-header-match:hover {
+                  background: #ffffff !important;
+                  color: #000000 !important;
+                  border: 1px solid #ffffff !important;
+                  box-shadow: 0 4px 15px rgba(0,0,0,0.1) !important;
+                  transform: translateY(-4px) !important;
+                }
+                @media (max-width: 768px) {
+                  .cta-heading { white-space: normal !important; }
+                  .cta-buttons { flex-wrap: nowrap !important; gap: 0.8rem !important; width: 100%; }
+                  .cta-buttons .cta-btn-header-match { padding: 14px 10px !important; flex: 1; text-align: center; justify-content: center; width: 100%; box-sizing: border-box; white-space: nowrap !important; font-size: 1.05rem !important; }
+                }
+              `,
+            }}
+          />
+          <div style={{ position: "absolute", top: "-50%", left: "-10%", width: "500px", height: "500px", background: "radial-gradient(circle, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0) 70%)", borderRadius: "50%", pointerEvents: "none" }}></div>
+          <div style={{ position: "absolute", bottom: "-50%", right: "-10%", width: "400px", height: "400px", background: "radial-gradient(circle, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0) 70%)", borderRadius: "50%", pointerEvents: "none" }}></div>
+
+          <div className="container" style={{ maxWidth: "900px", margin: "0 auto", position: "relative", zIndex: 2 }}>
             <h2
               style={{
-                fontSize: "clamp(1.65rem, 3.2vw, 2.45rem)",
+                fontSize: "clamp(1.5rem, 3vw, 2.5rem)",
                 fontWeight: 800,
                 marginBottom: "1rem",
                 color: "#ffffff",
                 lineHeight: 1.2,
-                textTransform: "none",
               }}
+              className="cta-heading anim-mask-text"
             >
-              Behöver du akut hjälp med avloppet nu?
+              <span className="anim-mask-inner">Behöver du akut hjälp med avloppet nu?</span>
             </h2>
             <p
               style={{
-                fontSize: "1.12rem",
+                fontSize: "1.15rem",
                 lineHeight: 1.6,
-                marginBottom: "2rem",
-                color: "rgba(255, 255, 255, 0.94)",
+                marginBottom: "2.5rem",
+                opacity: 0.9,
               }}
+              className="anim-fade-up"
             >
               Våra jourtekniker svarar dygnet runt och rycker ut med spolbil för att lösa stoppet snabbt och tryggt.
             </p>
-            <a
-              href="tel:+46727222232"
+            <div
+              className="cta-buttons"
               style={{
-                display: "inline-flex",
-                alignItems: "center",
+                display: "flex",
+                gap: "1rem",
                 justifyContent: "center",
-                gap: "10px",
-                background: "#ffffff",
-                color: "#0f172a",
-                fontWeight: 800,
-                fontSize: "1.12rem",
-                padding: "16px 30px",
-                borderRadius: "10px",
-                textDecoration: "none",
-                boxShadow: "0 10px 25px rgba(0, 0, 0, 0.14)",
+                flexWrap: "nowrap",
+                alignItems: "center",
               }}
             >
-              <span>Ring jouren: 072-722 22 32</span>
-            </a>
+              <a href="#offert-form" className="cta-btn-header-match anim-fade-up" data-anim-delay="250">
+                Få offert
+              </a>
+              <a href="tel:+46727222232" className="cta-btn-header-match anim-fade-up" data-anim-delay="250">
+                Ring: 072-722 22 32
+              </a>
+            </div>
           </div>
         </section>
       </main>
