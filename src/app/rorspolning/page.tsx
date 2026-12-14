@@ -9,7 +9,6 @@ import PricePlanCard, { FALLBACK_PRIVATE_PLANS } from "@/components/public/Price
 import QuickLeadForm from "@/components/public/QuickLeadForm";
 import FAQAccordionClient from "@/components/public/FAQAccordionClient";
 import { getPublicPricePlans } from "@/lib/data";
-import { getGoogleReviews } from "@/lib/google-reviews";
 
 export const revalidate = 300;
 
@@ -65,10 +64,7 @@ const AREAS_SERVED = [
 ];
 
 export default async function RorspolningPage() {
-  const [plans, googleData] = await Promise.all([
-    getPublicPricePlans(),
-    getGoogleReviews(),
-  ]);
+  const plans = await getPublicPricePlans();
 
   const dbPrivatePlans = plans.filter(
     (p: any) =>
@@ -77,9 +73,6 @@ export default async function RorspolningPage() {
   );
   const privatePlans =
     dbPrivatePlans.length > 0 ? dbPrivatePlans : FALLBACK_PRIVATE_PLANS;
-
-  const ratingValue = Number(googleData?.rating || 4.9);
-  const ratingFormatted = ratingValue.toFixed(1).replace(".", ",");
 
   const faqJsonLd = {
     "@context": "https://schema.org",
@@ -140,14 +133,14 @@ export default async function RorspolningPage() {
 
             .service-hero-grid {
               display: grid;
-              grid-template-columns: 1.22fr 0.78fr;
-              gap: 3rem;
+              grid-template-columns: 1fr 1fr;
+              gap: 4rem;
               align-items: center;
             }
             .service-hero-card {
               background: #ffffff;
               border-radius: 32px;
-              padding: 3.5rem 2.5rem;
+              padding: 4rem 3rem;
               box-shadow: 0 20px 40px rgba(0, 0, 0, 0.03);
               z-index: 2;
               position: relative;
@@ -157,7 +150,7 @@ export default async function RorspolningPage() {
               display: flex;
               flex-wrap: wrap;
               gap: 0.9rem;
-              margin-bottom: 1.75rem;
+              margin-bottom: 0;
             }
             .service-btn-primary {
               display: inline-flex;
@@ -336,25 +329,6 @@ export default async function RorspolningPage() {
                     Få offert
                   </a>
                 </div>
-
-                <div className="service-trust-row" aria-label="Trygghetsgarantier">
-                  <span className="service-trust-item">
-                    <span className="service-trust-star" aria-hidden="true">★</span>
-                    <span>{ratingFormatted}/5 på Google</span>
-                  </span>
-                  <span className="service-trust-item">
-                    <span className="service-trust-check" aria-hidden="true">✓</span>
-                    <span>Fasta priser efter ROT</span>
-                  </span>
-                  <span className="service-trust-item">
-                    <span className="service-trust-check" aria-hidden="true">✓</span>
-                    <span>Jour dygnet runt</span>
-                  </span>
-                  <span className="service-trust-item">
-                    <span className="service-trust-check" aria-hidden="true">✓</span>
-                    <span>20 års materialgaranti på relining</span>
-                  </span>
-                </div>
               </div>
 
               {/* Höger: Rund bild med fotorealistisk rörram */}
@@ -362,7 +336,7 @@ export default async function RorspolningPage() {
                 style={{
                   position: "relative",
                   width: "100%",
-                  maxWidth: "560px",
+                  maxWidth: "600px",
                   aspectRatio: "1/1",
                   margin: "0 auto",
                   display: "flex",
@@ -378,20 +352,21 @@ export default async function RorspolningPage() {
                   src="/rorspolning-opt.jpeg"
                   alt="Professionell rörspolning med spolbil av NordX Relining"
                   fill
-                  sizes="(max-width: 900px) 90vw, 560px"
+                  sizes="(max-width: 900px) 90vw, 600px"
                   style={{ objectFit: "cover", zIndex: 1 }}
                   priority
                 />
                 <img
-                  src="/pipe_frame.png"
+                  src="/pipe_frame_clean.webp"
                   alt="Rörram"
                   style={{
                     position: "absolute",
+                    top: 0,
+                    left: 0,
                     width: "100%",
                     height: "100%",
                     objectFit: "cover",
                     zIndex: 2,
-                    mixBlendMode: "multiply",
                     pointerEvents: "none",
                     transform: "scale(1.25)",
                   }}
