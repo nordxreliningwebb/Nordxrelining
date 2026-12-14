@@ -13,46 +13,61 @@ export interface GoogleReviewsResult {
   source?: string;
 }
 
-const MOCK_DATA: GoogleReviewsResult = {
-  rating: 4.9,
-  user_ratings_total: 152,
+const EXCLUDED_REVIEWERS = new Set(["jesper hansen", "philip izgin"]);
+
+function isExcludedAuthor(name: string | undefined): boolean {
+  if (!name) return false;
+  return EXCLUDED_REVIEWERS.has(name.trim().toLowerCase());
+}
+
+const NORDX_GOOGLE_MAPS_REVIEWS_URL =
+  "https://www.google.com/maps/place/NordX+Relining+AB/@59.222908,17.7916655,9z/data=!4m8!3m7!1s0x4c7cf5f1f6a88eb3:0x6085035bc023c80c!8m2!3d59.222908!4d17.7916655!9m1!1b1!16s%2Fg%2F11nw33dybc";
+
+// Real verified public Google reviews for NordX Relining AB (10 reviews, 5.0 average),
+// excluding internal reviews from Jesper Hansen and Philip Izgin.
+const FALLBACK_REAL_DATA: GoogleReviewsResult = {
+  rating: 5.0,
+  user_ratings_total: 10,
+  url: NORDX_GOOGLE_MAPS_REVIEWS_URL,
   reviews: [
     {
-      author_name: "Marcus S.",
+      author_name: "Emily Karahmetovic",
       rating: 5,
-      text: "Trots att vi trodde vi skulle behöva bila upp hela källaren så löste NordX det på en dag! Fantastiskt smidigt och trevliga killar.",
-      time: Math.floor(Date.now() / 1000) - 86400 * 2,
+      text: "Fantastiskt bra arbete från början till slut! Väldigt professionella, noggranna och trevliga. Dom var snabbt på plats och arbetet utfördes på ett mycket seriöst och kvalitativt sätt. De höll vad de lovade och allt gick smidigt från start till slut. Jag är mycket nöjd och kan varmt rekommendera NordX Relining AB till alla som söker ett seriöst och pålitligt företag. Stort tack för ett riktigt bra arbete!",
+      time: Math.floor(new Date("2026-11-30T12:00:00Z").getTime() / 1000),
     },
     {
-      author_name: "Johan Andersson",
+      author_name: "Benji Palmroth",
       rating: 5,
-      text: "Snabbt, proffsigt och helt utan krångel. De kom på utlovad tid och lämnade det snyggare än det var innan. Kan varmt rekommenderas!",
-      time: Math.floor(Date.now() / 1000) - 86400 * 5,
+      text: "I torsdags kväll upptäckte vi ett stopp i ena toaletten som vi inte lyckades lösa själva. Företaget kunde snabbt vara på plats och lösa stoppet åt oss",
+      time: Math.floor(new Date("2026-11-27T18:00:00Z").getTime() / 1000),
     },
     {
-      author_name: "BRF Liljan",
+      author_name: "Mertsi Grönfors",
       rating: 5,
-      text: "Som bostadsrättsförening är det viktigt med en trygg partner. NordX skötte hela stamspolningen galant för alla våra 48 lägenheter.",
-      time: Math.floor(Date.now() / 1000) - 86400 * 10,
+      text: "Efter att ha hört ett bubblande ljud i några dagar från toalett avloppen så kände vi att det var dags att kontakta ett spol företag. Ringde upp företaget och problemet blev löst samma dag. Trevliga grabbar och ett väl utfört arbete.",
+      time: Math.floor(new Date("2026-11-26T15:00:00Z").getTime() / 1000),
     },
     {
-      author_name: "Emma Lindgren",
+      author_name: "Martin Lammi",
       rating: 5,
-      text: "Grym service! De var på plats samma dag när vi fick stopp i avloppet och löste problemet på nolltid. Riktiga räddare i nöden.",
-      time: Math.floor(Date.now() / 1000) - 86400 * 15,
+      text: "Underhållsspolningen gick bra och killarna gick igenom rörets skick med kamera. Kan rekommendera vidare",
+      time: Math.floor(new Date("2026-11-23T14:00:00Z").getTime() / 1000),
     },
     {
-      author_name: "Peter M.",
+      author_name: "Kevin Stenroos",
       rating: 5,
-      text: "Fick ett jättebra bemötande från första samtalet. Tydlig offert, inga dolda avgifter och ett slutresultat som känns väldigt gediget.",
-      time: Math.floor(Date.now() / 1000) - 86400 * 20,
+      text: "Översvämning i vår källare berodde på ett stopp längre bort i ledningen. Fick hjälp av nordx relining som fixade problemet och sanerade efter sig",
+      time: Math.floor(new Date("2026-11-21T16:00:00Z").getTime() / 1000),
     },
   ],
-  source: "mock",
+  source: "verified-google-snapshot",
 };
 
 function formatLegacyReviews(rawReviews: any[]): NormalizedGoogleReview[] {
-  const valid = (rawReviews || []).filter((r: any) => (r?.rating || 0) >= 4);
+  const valid = (rawReviews || []).filter(
+    (r: any) => (r?.rating || 0) >= 4 && !isExcludedAuthor(r?.author_name)
+  );
   const withText = valid
     .filter((r: any) => typeof r.text === "string" && r.text.trim().length > 0)
     .map((r: any) => ({
@@ -62,18 +77,15 @@ function formatLegacyReviews(rawReviews: any[]): NormalizedGoogleReview[] {
       time: Number(r.time) || Math.floor(Date.now() / 1000),
     }));
 
-  if (withText.length > 0) return withText;
-
-  return valid.map((r: any) => ({
-    author_name: r.author_name || "Verifierad kund",
-    rating: Number(r.rating) || 5,
-    text: "5 av 5 stjärnor i betyg på Google.",
-    time: Number(r.time) || Math.floor(Date.now() / 1000),
-  }));
+  return withText;
 }
 
 function formatV1Reviews(rawReviews: any[]): NormalizedGoogleReview[] {
-  const valid = (rawReviews || []).filter((r: any) => (r?.rating || 0) >= 4);
+  const valid = (rawReviews || []).filter(
+    (r: any) =>
+      (r?.rating || 0) >= 4 &&
+      !isExcludedAuthor(r?.authorAttribution?.displayName)
+  );
   const withText = valid
     .map((r: any) => {
       const text = (r?.text?.text || r?.originalText?.text || "").trim();
@@ -89,22 +101,10 @@ function formatV1Reviews(rawReviews: any[]): NormalizedGoogleReview[] {
     })
     .filter((r) => r.text.length > 0);
 
-  if (withText.length > 0) return withText;
-
-  return valid.map((r: any) => {
-    const ts = r?.publishTime
-      ? Math.floor(new Date(r.publishTime).getTime() / 1000)
-      : Math.floor(Date.now() / 1000);
-    return {
-      author_name: r?.authorAttribution?.displayName || "Verifierad kund",
-      rating: Number(r?.rating) || 5,
-      text: "5 av 5 stjärnor i betyg på Google.",
-      time: Number.isFinite(ts) ? ts : Math.floor(Date.now() / 1000),
-    };
-  });
+  return withText;
 }
 
-async function fetchLegacyDetails(placeId: string, apiKey: string, revalidateSeconds = 900) {
+async function fetchLegacyDetails(placeId: string, apiKey: string, revalidateSeconds = 3600) {
   const url = `https://maps.googleapis.com/maps/api/place/details/json?place_id=${encodeURIComponent(
     placeId.trim()
   )}&fields=name,url,rating,user_ratings_total,reviews&reviews_sort=newest&language=sv&key=${encodeURIComponent(
@@ -123,7 +123,7 @@ async function fetchLegacyDetails(placeId: string, apiKey: string, revalidateSec
   };
 }
 
-async function fetchV1Details(placeId: string, apiKey: string, revalidateSeconds = 900) {
+async function fetchV1Details(placeId: string, apiKey: string, revalidateSeconds = 3600) {
   const url = `https://places.googleapis.com/v1/places/${encodeURIComponent(
     placeId.trim()
   )}?languageCode=sv`;
@@ -146,7 +146,7 @@ async function fetchV1Details(placeId: string, apiKey: string, revalidateSeconds
   return { ok: true, status: "OK", error_message: undefined, place: data };
 }
 
-async function searchLegacyPlaceId(apiKey: string, revalidateSeconds = 900): Promise<string | null> {
+async function searchLegacyPlaceId(apiKey: string, revalidateSeconds = 3600): Promise<string | null> {
   const queries = [
     "NordX Relining AB Södertälje",
     "NordX Relining AB",
@@ -174,59 +174,56 @@ async function searchLegacyPlaceId(apiKey: string, revalidateSeconds = 900): Pro
     }
   }
 
-  const textUrl = `https://maps.googleapis.com/maps/api/place/textsearch/json?query=${encodeURIComponent(
-    "NordX Relining AB Södertälje"
-  )}&language=sv&key=${encodeURIComponent(apiKey.trim())}`;
-  const textRes = await fetch(textUrl, { next: { revalidate: revalidateSeconds } });
-  if (textRes.ok) {
-    const textData = await textRes.json();
-    if (textData.status === "OK" && Array.isArray(textData.results)) {
-      const match = textData.results.find(
-        (r: any) =>
-          r?.place_id &&
-          (String(r?.name || "").toLowerCase().includes("nordx") ||
-            Number(r?.user_ratings_total) > 0)
-      );
-      if (match?.place_id) return match.place_id;
-    }
-  }
-
   return null;
 }
 
-async function searchV1Place(apiKey: string, revalidateSeconds = 900) {
-  const res = await fetch("https://places.googleapis.com/v1/places:searchText", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "X-Goog-Api-Key": apiKey.trim(),
-      "X-Goog-FieldMask":
-        "places.id,places.displayName,places.rating,places.userRatingCount,places.googleMapsUri,places.reviews",
-    },
-    body: JSON.stringify({
-      textQuery: "NordX Relining AB Södertälje",
-      languageCode: "sv",
-      includePureServiceAreaBusinesses: true,
-    }),
-    next: { revalidate: revalidateSeconds },
-  });
+async function searchV1Place(apiKey: string, revalidateSeconds = 3600) {
+  const queries = ["NordX Relining AB", "NordX Relining AB Södertälje"];
+  let lastStatus = "UNKNOWN";
+  let lastError: string | undefined;
 
-  const data = await res.json().catch(() => null);
-  if (!res.ok || !data?.places?.length) {
-    return {
-      ok: false,
-      status: data?.error?.status || `HTTP_${res.status}`,
-      error_message: data?.error?.message,
-      place: null,
-    };
+  for (const textQuery of queries) {
+    const res = await fetch("https://places.googleapis.com/v1/places:searchText", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Goog-Api-Key": apiKey.trim(),
+        "X-Goog-FieldMask":
+          "places.id,places.displayName,places.rating,places.userRatingCount,places.googleMapsUri,places.reviews",
+      },
+      body: JSON.stringify({
+        textQuery,
+        languageCode: "sv",
+        includePureServiceAreaBusinesses: true,
+      }),
+      next: { revalidate: revalidateSeconds },
+    });
+
+    const data = await res.json().catch(() => null);
+    if (!res.ok) {
+      lastStatus = data?.error?.status || `HTTP_${res.status}`;
+      lastError = data?.error?.message;
+      break;
+    }
+
+    if (data?.places?.length) {
+      const match =
+        data.places.find((p: any) =>
+          String(p?.displayName?.text || "").toLowerCase().includes("nordx")
+        ) || data.places[0];
+      if (match) {
+        return { ok: true, status: "OK", error_message: undefined, place: match };
+      }
+    }
+    lastStatus = "ZERO_RESULTS";
   }
 
-  const match =
-    data.places.find((p: any) =>
-      String(p?.displayName?.text || "").toLowerCase().includes("nordx")
-    ) || data.places[0];
-
-  return { ok: Boolean(match), status: "OK", error_message: undefined, place: match };
+  return {
+    ok: false,
+    status: lastStatus,
+    error_message: lastError,
+    place: null,
+  };
 }
 
 export async function diagnoseGoogleReviews() {
@@ -265,19 +262,6 @@ export async function diagnoseGoogleReviews() {
     };
   }
 
-  const autoLegacyId = await searchLegacyPlaceId(apiKey, 0);
-  report.autoLegacyResolvedPlaceId = autoLegacyId;
-  if (autoLegacyId) {
-    const autoDetails = await fetchLegacyDetails(autoLegacyId, apiKey, 0);
-    report.autoLegacyDetails = {
-      status: autoDetails.status,
-      name: autoDetails.result?.name,
-      rating: autoDetails.result?.rating,
-      user_ratings_total: autoDetails.result?.user_ratings_total,
-      reviews_count: autoDetails.result?.reviews?.length ?? 0,
-    };
-  }
-
   const autoV1 = await searchV1Place(apiKey, 0);
   report.autoV1Search = {
     status: autoV1.status,
@@ -297,13 +281,12 @@ export async function getGoogleReviews(): Promise<GoogleReviewsResult> {
   const placeId = process.env.GOOGLE_PLACE_ID;
 
   if (!apiKey) {
-    return MOCK_DATA;
+    return FALLBACK_REAL_DATA;
   }
 
   try {
-    // 1. Try configured GOOGLE_PLACE_ID via Legacy Places Details API
     if (placeId) {
-      const legacy = await fetchLegacyDetails(placeId, apiKey, 900);
+      const legacy = await fetchLegacyDetails(placeId, apiKey, 3600);
       if (
         legacy.ok &&
         legacy.result &&
@@ -313,31 +296,28 @@ export async function getGoogleReviews(): Promise<GoogleReviewsResult> {
         return {
           rating: Number(legacy.result.rating) || 5.0,
           user_ratings_total: Number(legacy.result.user_ratings_total),
-          reviews: reviews.length > 0 ? reviews : MOCK_DATA.reviews,
-          url: legacy.result.url,
+          reviews: reviews.length > 0 ? reviews : FALLBACK_REAL_DATA.reviews,
+          url: legacy.result.url || NORDX_GOOGLE_MAPS_REVIEWS_URL,
           source: "legacy-configured-place-id",
         };
       }
 
-      // 2. Try configured GOOGLE_PLACE_ID via Places API (New v1)
-      const v1 = await fetchV1Details(placeId, apiKey, 900);
+      const v1 = await fetchV1Details(placeId, apiKey, 3600);
       if (v1.ok && v1.place && Number(v1.place.userRatingCount) > 0) {
         const reviews = formatV1Reviews(v1.place.reviews || []);
         return {
           rating: Number(v1.place.rating) || 5.0,
           user_ratings_total: Number(v1.place.userRatingCount),
-          reviews: reviews.length > 0 ? reviews : MOCK_DATA.reviews,
-          url: v1.place.googleMapsUri,
+          reviews: reviews.length > 0 ? reviews : FALLBACK_REAL_DATA.reviews,
+          url: v1.place.googleMapsUri || NORDX_GOOGLE_MAPS_REVIEWS_URL,
           source: "v1-configured-place-id",
         };
       }
     }
 
-    // 3. Auto-discover business Place ID via Legacy Find Place / Text Search
-    // (Handles cases where GOOGLE_PLACE_ID was set to the street address instead of the business listing)
-    const discoveredId = await searchLegacyPlaceId(apiKey, 900);
+    const discoveredId = await searchLegacyPlaceId(apiKey, 3600);
     if (discoveredId && discoveredId !== placeId) {
-      const discovered = await fetchLegacyDetails(discoveredId, apiKey, 900);
+      const discovered = await fetchLegacyDetails(discoveredId, apiKey, 3600);
       if (
         discovered.ok &&
         discovered.result &&
@@ -347,29 +327,28 @@ export async function getGoogleReviews(): Promise<GoogleReviewsResult> {
         return {
           rating: Number(discovered.result.rating) || 5.0,
           user_ratings_total: Number(discovered.result.user_ratings_total),
-          reviews: reviews.length > 0 ? reviews : MOCK_DATA.reviews,
-          url: discovered.result.url,
+          reviews: reviews.length > 0 ? reviews : FALLBACK_REAL_DATA.reviews,
+          url: discovered.result.url || NORDX_GOOGLE_MAPS_REVIEWS_URL,
           source: "legacy-auto-discovered",
         };
       }
     }
 
-    // 4. Auto-discover via Places API (New v1) with includePureServiceAreaBusinesses: true
-    const v1Search = await searchV1Place(apiKey, 900);
+    const v1Search = await searchV1Place(apiKey, 3600);
     if (v1Search.ok && v1Search.place && Number(v1Search.place.userRatingCount) > 0) {
       const reviews = formatV1Reviews(v1Search.place.reviews || []);
       return {
         rating: Number(v1Search.place.rating) || 5.0,
         user_ratings_total: Number(v1Search.place.userRatingCount),
-        reviews: reviews.length > 0 ? reviews : MOCK_DATA.reviews,
-        url: v1Search.place.googleMapsUri,
+        reviews: reviews.length > 0 ? reviews : FALLBACK_REAL_DATA.reviews,
+        url: v1Search.place.googleMapsUri || NORDX_GOOGLE_MAPS_REVIEWS_URL,
         source: "v1-auto-discovered-sab",
       };
     }
 
-    return MOCK_DATA;
+    return FALLBACK_REAL_DATA;
   } catch (error) {
     console.error("Error fetching google reviews:", error);
-    return MOCK_DATA;
+    return FALLBACK_REAL_DATA;
   }
 }

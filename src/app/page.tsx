@@ -9,13 +9,13 @@ import { getActiveCampaign, getPublicFAQs } from "@/lib/data";
 import { getGoogleReviews } from "@/lib/google-reviews";
 import { supabase } from "@/lib/supabase";
 
-export const revalidate = 900;
+export const revalidate = 3600;
 
 export default async function HomePage() {
   const campaigns = await getActiveCampaign();
   const faqs = await getPublicFAQs();
-  const googleData = await getGoogleReviews() || { rating: 4.9, user_ratings_total: 152, reviews: [] };
-  const formattedRating = Number(googleData.rating || 4.9).toFixed(1);
+  const googleData = await getGoogleReviews() || { rating: 5.0, user_ratings_total: 10, reviews: [] };
+  const formattedRating = Number(googleData.rating || 5.0).toFixed(1);
   const reviewRepeatCount = Math.max(4, Math.ceil(12 / Math.max(googleData.reviews.length, 1)));
   const repeatedReviews = Array.from({ length: reviewRepeatCount }).flatMap(() => googleData.reviews);
   const homeFaqs = faqs.slice(0, 5);
