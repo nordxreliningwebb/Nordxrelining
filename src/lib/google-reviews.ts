@@ -166,8 +166,8 @@ async function searchLegacyPlaceId(apiKey: string, revalidateSeconds = 3600): Pr
         const match = data.candidates.find(
           (c: any) =>
             c?.place_id &&
-            (String(c?.name || "").toLowerCase().includes("nordx") ||
-              Number(c?.user_ratings_total) > 0)
+            String(c?.name || "").toLowerCase().includes("nordx") &&
+            Number(c?.user_ratings_total) > 0
         );
         if (match?.place_id) return match.place_id;
       }
@@ -290,11 +290,12 @@ export async function getGoogleReviews(): Promise<GoogleReviewsResult> {
       if (
         legacy.ok &&
         legacy.result &&
-        Number(legacy.result.user_ratings_total) > 0
+        String(legacy.result.name || "").toLowerCase().includes("nordx") &&
+        Number(legacy.result.user_ratings_total) >= 10
       ) {
         const reviews = formatLegacyReviews(legacy.result.reviews || []);
         return {
-          rating: Number(legacy.result.rating) || 5.0,
+          rating: Number(legacy.result.rating) || 5,
           user_ratings_total: Number(legacy.result.user_ratings_total),
           reviews: reviews.length > 0 ? reviews : FALLBACK_REAL_DATA.reviews,
           url: legacy.result.url || NORDX_GOOGLE_MAPS_REVIEWS_URL,
@@ -303,10 +304,15 @@ export async function getGoogleReviews(): Promise<GoogleReviewsResult> {
       }
 
       const v1 = await fetchV1Details(placeId, apiKey, 3600);
-      if (v1.ok && v1.place && Number(v1.place.userRatingCount) > 0) {
+      if (
+        v1.ok &&
+        v1.place &&
+        String(v1.place.displayName?.text || "").toLowerCase().includes("nordx") &&
+        Number(v1.place.userRatingCount) >= 10
+      ) {
         const reviews = formatV1Reviews(v1.place.reviews || []);
         return {
-          rating: Number(v1.place.rating) || 5.0,
+          rating: Number(v1.place.rating) || 5,
           user_ratings_total: Number(v1.place.userRatingCount),
           reviews: reviews.length > 0 ? reviews : FALLBACK_REAL_DATA.reviews,
           url: v1.place.googleMapsUri || NORDX_GOOGLE_MAPS_REVIEWS_URL,
@@ -321,11 +327,12 @@ export async function getGoogleReviews(): Promise<GoogleReviewsResult> {
       if (
         discovered.ok &&
         discovered.result &&
-        Number(discovered.result.user_ratings_total) > 0
+        String(discovered.result.name || "").toLowerCase().includes("nordx") &&
+        Number(discovered.result.user_ratings_total) >= 10
       ) {
         const reviews = formatLegacyReviews(discovered.result.reviews || []);
         return {
-          rating: Number(discovered.result.rating) || 5.0,
+          rating: Number(discovered.result.rating) || 5,
           user_ratings_total: Number(discovered.result.user_ratings_total),
           reviews: reviews.length > 0 ? reviews : FALLBACK_REAL_DATA.reviews,
           url: discovered.result.url || NORDX_GOOGLE_MAPS_REVIEWS_URL,
@@ -335,10 +342,15 @@ export async function getGoogleReviews(): Promise<GoogleReviewsResult> {
     }
 
     const v1Search = await searchV1Place(apiKey, 3600);
-    if (v1Search.ok && v1Search.place && Number(v1Search.place.userRatingCount) > 0) {
+    if (
+      v1Search.ok &&
+      v1Search.place &&
+      String(v1Search.place.displayName?.text || "").toLowerCase().includes("nordx") &&
+      Number(v1Search.place.userRatingCount) >= 10
+    ) {
       const reviews = formatV1Reviews(v1Search.place.reviews || []);
       return {
-        rating: Number(v1Search.place.rating) || 5.0,
+        rating: Number(v1Search.place.rating) || 5,
         user_ratings_total: Number(v1Search.place.userRatingCount),
         reviews: reviews.length > 0 ? reviews : FALLBACK_REAL_DATA.reviews,
         url: v1Search.place.googleMapsUri || NORDX_GOOGLE_MAPS_REVIEWS_URL,

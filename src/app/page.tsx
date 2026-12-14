@@ -14,8 +14,11 @@ export const revalidate = 3600;
 export default async function HomePage() {
   const campaigns = await getActiveCampaign();
   const faqs = await getPublicFAQs();
-  const googleData = await getGoogleReviews() || { rating: 5.0, user_ratings_total: 10, reviews: [] };
-  const formattedRating = Number(googleData.rating || 5.0).toFixed(1);
+  const googleData = await getGoogleReviews() || { rating: 5, user_ratings_total: 10, reviews: [] };
+  const rawRating = Number(googleData.rating || 5);
+  const formattedRating = Number.isInteger(rawRating)
+    ? String(rawRating)
+    : rawRating.toFixed(1).replace(".", ",");
   const reviewRepeatCount = Math.max(4, Math.ceil(12 / Math.max(googleData.reviews.length, 1)));
   const repeatedReviews = Array.from({ length: reviewRepeatCount }).flatMap(() => googleData.reviews);
   const homeFaqs = faqs.slice(0, 5);
@@ -340,7 +343,7 @@ export default async function HomePage() {
                         <svg className="anim-star-pop" style={{ animationDelay: '600ms' }} viewBox="0 0 24 24" fill="#fbbf24" width="32" height="32"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>
                         <svg className="anim-star-pop" style={{ animationDelay: '800ms' }} viewBox="0 0 24 24" fill="#fbbf24" width="32" height="32"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>
 </div>
-                    <h2 style={{ fontSize: "clamp(2rem, 3vw, 2.5rem)", color: "#ffffff", marginBottom: "0.5rem", fontWeight: "800" }} className="anim-mask-text"><span className="anim-mask-inner">{formattedRating} / 5 i kundnöjdhet</span></h2>
+                    <h2 style={{ fontSize: "clamp(2rem, 3vw, 2.5rem)", color: "#ffffff", marginBottom: "0.5rem", fontWeight: "800" }} className="anim-mask-text"><span className="anim-mask-inner">{formattedRating}/5 stjärnor i kundnöjdhet</span></h2>
                     <p style={{ fontSize: "1.125rem", color: "#bae6fd" }} className="anim-fade-up">Baserat på {googleData.user_ratings_total} verifierade kundomdömen på Google</p>
                 </div>
 
