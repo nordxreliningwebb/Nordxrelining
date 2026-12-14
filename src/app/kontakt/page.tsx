@@ -3,6 +3,7 @@
 import FrontendLayout from "@/components/FrontendLayout";
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
+import { pushLeadSubmitEvent } from "@/lib/analytics";
 
 export default function KontaktPage() {
     const [fileName, setFileName] = useState("Ingen fil vald");
@@ -19,6 +20,7 @@ export default function KontaktPage() {
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
+        if (status === "loading") return;
         setStatus("loading");
         
         try {
@@ -34,6 +36,7 @@ export default function KontaktPage() {
             if (response.ok) {
                 form.reset();
                 setFileName("Ingen fil vald");
+                pushLeadSubmitEvent("kontakt");
                 router.push("/tack");
             } else {
                 setStatus("error");

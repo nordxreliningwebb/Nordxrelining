@@ -5,15 +5,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
     const staticRoutes = [
         '',
-        '/om-oss',
-        '/kontakt',
-        '/priser',
-        '/relining',
+        '/akut-stopp-i-avlopp',
+        '/rorspolning',
         '/stamspolning',
+        '/relining',
         '/rorinspektion',
+        '/priser',
+        '/kalkylator',
         '/projekt',
         '/kunskapsbanken',
         '/faq',
+        '/om-oss',
+        '/kontakt',
         '/cookies',
         '/integritetspolicy',
         '/kopvillkor'

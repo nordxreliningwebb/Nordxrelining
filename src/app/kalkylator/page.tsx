@@ -4,6 +4,7 @@ import FrontendLayout from "@/components/FrontendLayout";
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Head from "next/head";
+import { pushLeadSubmitEvent } from "@/lib/analytics";
 
 const iconsHouse: Record<string, React.ReactNode> = {
     "Villa": <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>,
@@ -107,6 +108,7 @@ export default function KalkylatorPage() {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (status === "loading") return;
         setStatus("loading");
         
         try {
@@ -147,6 +149,7 @@ export default function KalkylatorPage() {
             });
             
             if (response.ok) {
+                pushLeadSubmitEvent("kalkylator");
                 router.push("/tack");
             } else {
                 setStatus("error");
@@ -467,7 +470,7 @@ export default function KalkylatorPage() {
                                 <div className="action-row step6-actions">
                                     <div className="step6-primary-group">
                                         <button className="btn-primary" onClick={() => router.push('/kontakt')}>Skicka förfrågan för besök</button>
-                                        <a href="tel:0727222232" className="btn-primary" style={{ textAlign: "center", display: "flex", alignItems: "center", justifyContent: "center" }}>Ring oss: 072-722 22 32</a>
+                                        <a href="tel:+46727222232" className="btn-primary" style={{ textAlign: "center", display: "flex", alignItems: "center", justifyContent: "center" }}>Ring oss: 072-722 22 32</a>
                                     </div>
                                     <button className="btn-back" onClick={() => setCurrentStep(1)}>Tillbaka</button>
                                 </div>

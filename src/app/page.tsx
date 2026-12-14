@@ -95,7 +95,7 @@ export default async function HomePage() {
                         <h3 className="anim-fade-up">Akut stopp i avloppet?</h3>
                         <p className="anim-fade-up">Få svar direkt av våra jourtekniker. Vi rycker ut dygnet runt i hela länet.</p>
                     </div>
-                    <a href="tel:0727222232" className="btn-cta-box">
+                    <a href="tel:+46727222232" className="btn-cta-box">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                             <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
                         </svg>
@@ -122,89 +122,6 @@ export default async function HomePage() {
 
 
         </section>
-
-    {/* MOBILE STICKY BOTTOM BAR */}
-    <div className="mobile-sticky-bottom-bar hide-on-desktop" aria-label="Akut Jour">
-        <div className="mobile-sticky-container">
-            <div className="mobile-sticky-text">
-                <span className="pulse-dot"></span>
-                <strong>Akut stopp i avloppet?</strong>
-            </div>
-            <a href="tel:0727222232" className="mobile-sticky-btn">
-                Ring vår jour
-            </a>
-        </div>
-        <style dangerouslySetInnerHTML={{ __html: `
-            .mobile-sticky-bottom-bar {
-                display: none !important;
-            }
-            @media (max-width: 900px) {
-                .mobile-sticky-bottom-bar {
-                    display: block !important;
-                    position: fixed;
-                    bottom: 0;
-                    left: 0;
-                    width: 100%;
-                    background: #ffffff;
-                    z-index: 9999;
-                    box-shadow: 0 -4px 15px rgba(0,0,0,0.1);
-                    padding: 12px 0;
-                    padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-                    border-top: 1px solid #e2e8f0;
-                    transition: all 0.6s linear;
-                }
-                .mobile-sticky-bottom-bar.is-at-bottom {
-                    bottom: 0;
-                    transform: translateY(calc(-1 * var(--contact-offset, 350px)));
-                    background: #FFD700;
-                    padding-bottom: 12px;
-                    border-radius: 12px;
-                    width: 90%;
-                    left: 5%;
-                    border: none;
-                    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
-                }
-                .mobile-sticky-container {
-                    display: flex;
-                    align-items: center;
-                    justify-content: space-between;
-                    gap: 12px;
-                    max-width: min(1400px, 94vw);
-                    margin: 0 auto;
-                    padding: 0 1rem;
-                }
-                .mobile-sticky-text {
-                    display: flex;
-                    align-items: center;
-                    gap: 14px;
-                    margin-left: 6px;
-                    font-size: 0.95rem;
-                    color: #0f172a;
-                    line-height: 1.2;
-                }
-                .mobile-sticky-text strong {
-                    font-weight: 700;
-                }
-                .mobile-sticky-btn {
-                    background: #0284c7;
-                    color: #fff;
-                    padding: 10px 16px;
-                    border-radius: 8px;
-                    font-weight: 700;
-                    font-size: 0.9rem;
-                    text-decoration: none;
-                    white-space: nowrap;
-                    box-shadow: 0 4px 10px rgba(2, 132, 199, 0.3);
-                    transition: all 0.3s ease;
-                }
-                .mobile-sticky-bottom-bar.is-at-bottom .mobile-sticky-btn {
-                    background: #000000;
-                    color: #ffffff;
-                    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
-                }
-            }
-        `}} />
-    </div>
 
         {/* INTRODUKTION SEKTION */}
         <section id="introduktion" className="intro-section" aria-labelledby="intro-heading">
@@ -278,7 +195,7 @@ export default async function HomePage() {
                                 Läs mer om rörinspektion
                                 <span style={{ position: "absolute", top: "0", left: "0", right: "0", bottom: "0", zIndex: "1" }}></span>
                             </a>
-                            <a href="tel:0727222232" className="water-btn">Boka en rörinspektion</a>
+                            <a href="tel:+46727222232" className="water-btn">Boka en rörinspektion</a>
                         </div>
                     </article>
 
@@ -301,7 +218,7 @@ export default async function HomePage() {
                                 Läs mer om stamspolning
                                 <span style={{ position: "absolute", top: "0", left: "0", right: "0", bottom: "0", zIndex: "1" }}></span>
                             </a>
-                            <a href="tel:0727222232" className="water-btn">Boka en stamspolning</a>
+                            <a href="tel:+46727222232" className="water-btn">Boka en stamspolning</a>
                         </div>
                     </article>
                     

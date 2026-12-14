@@ -6,8 +6,11 @@ export async function POST(req: NextRequest) {
     
     const type = formData.get('type') as string || 'kontakt';
     const name = formData.get('full-name') as string || formData.get('name') as string || 'Ej angivet';
-    const email = formData.get('email') as string || 'Ej angivet';
+    const rawEmail = (formData.get('email') as string || '').trim();
+    const isValidEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawEmail);
+    const email = rawEmail || 'Ej angivet';
     const phone = formData.get('phone') as string || 'Ej angivet';
+    const address = (formData.get('address') as string || '').trim();
     const service = formData.get('service') as string || 'Ej angivet';
     const message = formData.get('message') as string || 'Inget meddelande';
     
@@ -24,14 +27,30 @@ export async function POST(req: NextRequest) {
     }
     
     let htmlContent = '';
+    let subject = `Ny förfrågan via hemsidan: ${service}`;
     
     if (type === 'offert') {
+      subject = 'Ny offertförfrågan från Kalkylatorn';
       htmlContent = `
         <h2>Ny offertförfrågan från Kalkylatorn</h2>
         <p><strong>Namn:</strong> ${name}</p>
         <p><strong>E-post:</strong> ${email}</p>
         <p><strong>Telefon:</strong> ${phone}</p>
         <hr/>
+        <p>${message.replace(/\n/g, '<br>')}</p>
+      `;
+    } else if (type === 'akut' || type === 'rorspolning') {
+      const label = type === 'akut' ? 'Akut stopp i avlopp' : 'Rörspolning';
+      subject = type === 'akut'
+        ? `AKUT FÖRFRÅGAN via hemsidan (${address || name})`
+        : `Ny förfrågan via hemsidan: Rörspolning`;
+      htmlContent = `
+        <h2>Ny förfrågan: ${label}</h2>
+        <p><strong>Namn:</strong> ${name}</p>
+        <p><strong>Telefon:</strong> ${phone}</p>
+        ${address ? `<p><strong>Adress / Ort:</strong> ${address}</p>` : ''}
+        ${isValidEmail ? `<p><strong>E-post:</strong> ${email}</p>` : ''}
+        <p><strong>Beskrivning:</strong></p>
         <p>${message.replace(/\n/g, '<br>')}</p>
       `;
     } else {
@@ -53,10 +72,10 @@ export async function POST(req: NextRequest) {
         'Authorization': `Bearer ${process.env.RESEND_API_KEY}`
       },
       body: JSON.stringify({
-        from: 'info@nordxrelining.se', // Resends test-avsändare
-        to: ['info@nordxrelining.se'], // TODO: Byt till info@nordxrelining.se när domänen är verifierad
-        reply_to: email,
-        subject: type === 'offert' ? 'Ny offertförfrågan från Kalkylatorn' : `Ny förfrågan via hemsidan: ${service}`,
+        from: 'info@nordxrelining.se',
+        to: ['info@nordxrelining.se'],
+        ...(isValidEmail ? { reply_to: rawEmail } : {}),
+        subject,
         html: htmlContent,
         attachments: attachments.length > 0 ? attachments : undefined,
       })

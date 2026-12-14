@@ -3,6 +3,7 @@ import { Inter, Outfit, Syne } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import { Providers } from "@/components/Providers";
+import MobileStickyCallBar from "@/components/public/MobileStickyCallBar";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const outfit = Outfit({ subsets: ["latin"], variable: "--font-outfit" });
@@ -39,7 +40,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
             __html: `<iframe src="https://www.googletagmanager.com/ns.html?id=GTM-5PGNDVMT" height="0" width="0" style="display:none;visibility:hidden"></iframe>`
           }}
         />
-        <Providers>{children}</Providers>
+        <Providers>
+          {children}
+          <MobileStickyCallBar />
+        </Providers>
       </body>
     </html>
   );

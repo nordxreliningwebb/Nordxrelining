@@ -19,7 +19,7 @@ export default function TackPage() {
   return (
     <FrontendLayout>
       <main className="flex-1 flex flex-col justify-center items-center py-24 bg-[#FAF9F6] min-h-[70vh]">
-        <div className="max-w-md w-full mx-auto px-6 flex flex-col items-center text-center gap-10">
+        <div className="max-w-md w-full mx-auto px-6 flex flex-col items-center text-center gap-8">
           <div className="w-24 h-24 bg-green-100 rounded-full flex items-center justify-center shadow-sm">
             <CheckCircle className="w-12 h-12 text-green-600" strokeWidth={2} />
           </div>
@@ -31,6 +31,18 @@ export default function TackPage() {
           <p className="text-lg text-gray-600 leading-relaxed max-w-sm">
             Vi har tagit emot ditt meddelande och vårt team återkommer till dig inom 24 timmar.
           </p>
+
+          <div className="w-full rounded-xl bg-white border border-sky-200 px-5 py-4 shadow-sm">
+            <p className="text-base font-semibold text-slate-900">
+              Brådskande? Ring jouren direkt:{" "}
+              <a
+                href="tel:+46727222232"
+                className="text-sky-600 underline hover:text-sky-700 whitespace-nowrap"
+              >
+                072-722 22 32
+              </a>
+            </p>
+          </div>
         </div>
       </main>
     </FrontendLayout>

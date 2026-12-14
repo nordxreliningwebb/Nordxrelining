@@ -27,8 +27,14 @@ export default function Page() {
                     <h1 style={{fontSize: "clamp(2rem, 3.5vw, 3rem)", fontWeight: "800", color: "#0f172a", lineHeight: "1.1", marginBottom: "1.5rem", letterSpacing: "-0.02em", }} className=""><span className="">
                         Stamspolning och rörspolning
                     </span></h1>
-                    <p style={{fontSize: "1.25rem", color: "#475569", lineHeight: "1.6", marginBottom: "2.5rem", }} className="">
-                        Rinner vattnet undan trögt, eller upplever du obehaglig lukt från avloppet? Då är det hög tid för en professionell rörspolning. Vi säkrar stammarna för bostadsrättsföreningar, företag och villaägare, och förebygger dyra vattenskador innan de hinner uppstå.
+                    <p style={{fontSize: "1.25rem", color: "#475569", lineHeight: "1.6", marginBottom: "1.5rem", }} className="">
+                        Rinner vattnet undan trögt, eller upplever du obehaglig lukt från avloppet? Då är det hög tid för en professionell genomspolning av stammarna. Vi säkrar rörsystemen för bostadsrättsföreningar, företag och fastighetsägare, och förebygger dyra vattenskador innan de hinner uppstå.
+                    </p>
+                    <p style={{fontSize: "1.02rem", color: "#334155", lineHeight: "1.55", marginBottom: "2.25rem", background: "#f0f9ff", border: "1px solid #bae6fd", borderRadius: "12px", padding: "0.9rem 1.15rem", }}>
+                        Behöver du hjälp med stopp eller högtrycksspolning med spolbil i villa eller enskilt avlopp? Läs mer om vår tjänst för{" "}
+                        <a href="/rorspolning" style={{color: "#0284c7", fontWeight: "700", textDecoration: "underline", }}>
+                            rörspolning med spolbil
+                        </a>.
                     </p>
                     <a href="/kontakt" className="btn btn-primary" style={{display: "inline-flex", alignItems: "center", gap: "0.5rem", borderRadius: "8px", padding: "1rem 2rem", background: "#0284c7", border: "none", }}>
                         Kontakta oss
